@@ -1,0 +1,707 @@
+import BackgroundTasks
+import EventKit
+import Foundation
+import SwiftUI
+import WidgetKit
+
+@MainActor
+final class AppModel: ObservableObject {
+    @Published var settings: AppSettings
+    @Published var snapshot: CalendarSnapshot
+    @Published var today: Date
+    @Published var selectedDate: Date
+    @Published var displayedMonth: Date
+    @Published var isSyncing = false
+    @Published var lastError: String?
+    @Published var actionMessage: String?
+    @Published var systemCalendars: [SystemCalendarInfo] = []
+    @Published var systemAuthorizationStatus: EKAuthorizationStatus
+    @Published var isShowingDingTalkSetup = false
+    @Published var isShowingShiftSetup = false
+    @Published var isShowingShiftOCRImport = false
+    @Published var selectedEvent: CalendarEvent?
+    @Published var selectedShift: AttendanceShift?
+
+    private let sharedStore: SharedStore
+    private let eventKitService: EventKitService
+    private let calDAVService: CalDAVService
+    private let shiftService: DingTalkShiftService
+
+    init(
+        sharedStore: SharedStore = .shared,
+        eventKitService: EventKitService? = nil,
+        calDAVService: CalDAVService = CalDAVService(),
+        shiftService: DingTalkShiftService = DingTalkShiftService()
+    ) {
+        self.sharedStore = sharedStore
+        let resolvedEventKitService = eventKitService ?? EventKitService()
+        self.eventKitService = resolvedEventKitService
+        self.calDAVService = calDAVService
+        self.shiftService = shiftService
+
+        let savedSettings = sharedStore.loadSettings()
+        settings = savedSettings
+        AppTheme.use(savedSettings.theme)
+        let savedSnapshot = sharedStore.loadSnapshot()
+        if savedSnapshot.generatedAt == .distantPast {
+            let demo = DemoData.snapshot()
+            snapshot = demo
+            sharedStore.saveSnapshot(demo)
+        } else {
+            snapshot = savedSnapshot
+        }
+        let now = Date()
+        today = now
+        selectedDate = now
+        displayedMonth = now
+        systemAuthorizationStatus = resolvedEventKitService.authorizationStatus
+        systemCalendars = resolvedEventKitService.calendars()
+        lastError = savedSnapshot.lastError
+    }
+
+    var calendar: Calendar {
+        Calendar.dingLi(firstWeekday: settings.weekStartsOnMonday ? 2 : 1)
+    }
+
+    var sortedEvents: [CalendarEvent] {
+        snapshot.sortedEvents
+    }
+
+    var selectedDateEvents: [CalendarEvent] {
+        events(on: selectedDate)
+    }
+
+    var activeSourceLabel: String {
+        switch settings.source {
+        case .demo:
+            return "示例日历"
+        case .dingTalkCalDAV:
+            return settings.calDAVUsername.nilIfBlank ?? "钉钉日历"
+        case .systemCalendar:
+            let count = selectedCalendarIDs?.count ?? systemCalendars.count
+            return count == 1 ? "系统日历 · 1 个日历" : "系统日历 · \(count) 个日历"
+        }
+    }
+
+    var selectedCalendarIDs: [String]? {
+        if let selected = settings.selectedSystemCalendarIDs {
+            return selected
+        }
+        return nil
+    }
+
+    func bootstrap() async {
+        let didChangeDay = refreshToday()
+        systemAuthorizationStatus = eventKitService.authorizationStatus
+        systemCalendars = eventKitService.calendars()
+
+        if didChangeDay {
+            await sync(force: true)
+            return
+        }
+
+        if snapshot.source == settings.source,
+           Date().timeIntervalSince(snapshot.generatedAt) < 300 {
+            return
+        }
+
+        switch settings.source {
+        case .demo:
+            await sync(force: true)
+        case .systemCalendar:
+            if eventKitService.hasReadAccess {
+                await sync(force: true)
+            }
+        case .dingTalkCalDAV:
+            if KeychainStore.loadPassword(account: KeychainStore.calDAVPasswordAccount) != nil {
+                await sync(force: true)
+            }
+        }
+    }
+
+    func sync(force: Bool = false) async {
+        guard !isSyncing else {
+            return
+        }
+        if !force,
+           snapshot.source == settings.source,
+           Date().timeIntervalSince(snapshot.generatedAt) < 300 {
+            return
+        }
+
+        isSyncing = true
+        defer { isSyncing = false }
+        await performSync()
+    }
+
+    func selectSource(_ source: EventSourceKind) async {
+        guard source != settings.source || snapshot.source != source else {
+            return
+        }
+
+        switch source {
+        case .demo:
+            settings.source = .demo
+            sharedStore.saveSettings(settings)
+            lastError = nil
+            await sync(force: true)
+
+        case .systemCalendar:
+            if !eventKitService.hasReadAccess {
+                let granted = await requestSystemCalendarAccess()
+                guard granted else {
+                    return
+                }
+            }
+            systemCalendars = eventKitService.calendars()
+            settings.source = .systemCalendar
+            sharedStore.saveSettings(settings)
+            lastError = nil
+            await sync(force: true)
+
+        case .dingTalkCalDAV:
+            guard KeychainStore.loadPassword(account: KeychainStore.calDAVPasswordAccount) != nil else {
+                isShowingDingTalkSetup = true
+                return
+            }
+            settings.source = .dingTalkCalDAV
+            sharedStore.saveSettings(settings)
+            lastError = nil
+            await sync(force: true)
+        }
+    }
+
+    @discardableResult
+    func requestSystemCalendarAccess() async -> Bool {
+        do {
+            let granted = try await eventKitService.requestFullAccess()
+            systemAuthorizationStatus = eventKitService.authorizationStatus
+            guard granted else {
+                lastError = EventKitServiceError.accessDenied.localizedDescription
+                return false
+            }
+            systemCalendars = eventKitService.calendars()
+            if settings.selectedSystemCalendarIDs == nil {
+                settings.selectedSystemCalendarIDs = nil
+            }
+            sharedStore.saveSettings(settings)
+            await sync(force: true)
+            return true
+        } catch {
+            systemAuthorizationStatus = eventKitService.authorizationStatus
+            lastError = error.localizedDescription
+            return false
+        }
+    }
+
+    func refreshSystemCalendars() {
+        systemAuthorizationStatus = eventKitService.authorizationStatus
+        systemCalendars = eventKitService.calendars()
+    }
+
+    func isSystemCalendarSelected(_ identifier: String) -> Bool {
+        guard let selected = settings.selectedSystemCalendarIDs else {
+            return true
+        }
+        return selected.contains(identifier)
+    }
+
+    func toggleSystemCalendar(_ identifier: String) async {
+        var selected = settings.selectedSystemCalendarIDs ?? systemCalendars.map(\.id)
+        if let index = selected.firstIndex(of: identifier) {
+            selected.remove(at: index)
+        } else {
+            selected.append(identifier)
+        }
+        settings.selectedSystemCalendarIDs = selected == systemCalendars.map(\.id) ? nil : selected
+        sharedStore.saveSettings(settings)
+        await sync(force: true)
+    }
+
+    func savedDingTalkPassword() -> String {
+        KeychainStore.loadPassword(account: KeychainStore.calDAVPasswordAccount) ?? ""
+    }
+
+    func connectDingTalk(server: String, username: String, password: String) async -> String? {
+        let trimmedServer = server.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedUsername = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedUsername.isEmpty, !password.isEmpty else {
+            return CalDAVError.missingCredentials.localizedDescription
+        }
+
+        let configuration = CalDAVConfiguration(
+            server: trimmedServer,
+            username: trimmedUsername,
+            password: password
+        )
+        do {
+            _ = try await calDAVService.testConnection(configuration)
+            try KeychainStore.save(
+                password: password,
+                account: KeychainStore.calDAVPasswordAccount
+            )
+            settings.calDAVServer = trimmedServer
+            settings.calDAVUsername = trimmedUsername
+            settings.source = .dingTalkCalDAV
+            sharedStore.saveSettings(settings)
+            lastError = nil
+            await sync(force: true)
+            return lastError
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    func disconnectDingTalk() {
+        KeychainStore.deletePassword(account: KeychainStore.calDAVPasswordAccount)
+        settings.calDAVUsername = ""
+        sharedStore.saveSettings(settings)
+        if settings.source == .dingTalkCalDAV {
+            settings.source = .demo
+            sharedStore.saveSettings(settings)
+            Task { await sync(force: true) }
+        }
+    }
+
+    func updatePreferences(weekStartsOnMonday: Bool? = nil, showsAllDayEvents: Bool? = nil) {
+        if let weekStartsOnMonday {
+            settings.weekStartsOnMonday = weekStartsOnMonday
+        }
+        if let showsAllDayEvents {
+            settings.showsAllDayEvents = showsAllDayEvents
+        }
+        sharedStore.saveSettings(settings)
+    }
+
+    func updateTheme(_ theme: AppThemeKind) {
+        settings.theme = theme
+        AppTheme.use(theme)
+        sharedStore.saveSettings(settings)
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    @discardableResult
+    func refreshToday(forceSelection: Bool = false) -> Bool {
+        let now = Date()
+        let previousToday = today
+        let dayChanged = !calendar.isSameDay(previousToday, now)
+        let wasViewingToday = calendar.isSameDay(selectedDate, previousToday)
+        today = now
+
+        if forceSelection || (dayChanged && wasViewingToday) {
+            selectedDate = now
+            displayedMonth = now
+        } else if dayChanged && calendar.isSameDay(displayedMonth, previousToday) {
+            displayedMonth = now
+        }
+        return dayChanged
+    }
+
+    func events(on date: Date) -> [CalendarEvent] {
+        let targetCalendar = calendar
+        return sortedEvents.filter { event in
+            if !settings.showsAllDayEvents && event.isAllDay {
+                return false
+            }
+            return event.occurs(on: date, calendar: targetCalendar)
+        }
+    }
+
+    func dots(on date: Date) -> [String] {
+        let targetCalendar = calendar
+        var colors: [String] = []
+        for event in sortedEvents where event.occurs(on: date, calendar: targetCalendar) {
+            if !colors.contains(event.colorHex) {
+                colors.append(event.colorHex)
+            }
+            if colors.count == 3 {
+                break
+            }
+        }
+        return colors
+    }
+
+    func event(withID id: String) -> CalendarEvent? {
+        sortedEvents.first { $0.id == id }
+    }
+
+    var isAttendanceConfigured: Bool {
+        guard settings.attendance.hasIdentity else {
+            return false
+        }
+        switch settings.attendance.mode {
+        case .direct:
+            return KeychainStore.loadPassword(
+                account: KeychainStore.attendanceAccessTokenAccount
+            )?.isEmpty == false
+        case .gateway:
+            return !settings.attendance.gatewayEndpoint
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .isEmpty
+        case .imageImport:
+            return !snapshot.attendanceShifts.isEmpty
+        }
+    }
+
+    func shift(on date: Date) -> AttendanceShift? {
+        let targetCalendar = calendar
+        return snapshot.attendanceShifts.first {
+            targetCalendar.isSameDay($0.date, date)
+        }
+    }
+
+    func savedAttendanceAccessToken() -> String {
+        KeychainStore.loadPassword(
+            account: KeychainStore.attendanceAccessTokenAccount
+        ) ?? ""
+    }
+
+    func savedAttendanceGatewayToken() -> String {
+        KeychainStore.loadPassword(
+            account: KeychainStore.attendanceGatewayTokenAccount
+        ) ?? ""
+    }
+
+    func setAttendanceEnabled(_ enabled: Bool) {
+        guard settings.attendance.mode != .imageImport else {
+            return
+        }
+        guard !enabled || isAttendanceConfigured else {
+            isShowingShiftSetup = true
+            return
+        }
+        settings.attendance.isEnabled = enabled
+        sharedStore.saveSettings(settings)
+        if enabled {
+            Task { await sync(force: true) }
+        } else if settings.source != .demo {
+            snapshot.attendanceShifts = []
+            snapshot.lastError = nil
+            lastError = nil
+            sharedStore.saveSnapshot(snapshot)
+            WidgetCenter.shared.reloadAllTimelines()
+        } else {
+            snapshot.lastError = nil
+            lastError = nil
+            sharedStore.saveSnapshot(snapshot)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
+    func connectAttendance(
+        mode: AttendanceSyncMode,
+        userID: String,
+        operatorUserID: String,
+        gatewayEndpoint: String,
+        accessToken: String,
+        gatewayToken: String
+    ) async -> String? {
+        let trimmedUserID = userID.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedOperator = operatorUserID.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedEndpoint = gatewayEndpoint.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedAccessToken = accessToken.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedGatewayToken = gatewayToken.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !trimmedUserID.isEmpty, !trimmedOperator.isEmpty else {
+            return DingTalkShiftError.missingConfiguration.localizedDescription
+        }
+        guard mode != .imageImport else {
+            return "图片识别班次请在识别页面保存"
+        }
+        if mode == .direct, trimmedAccessToken.isEmpty {
+            return "请填写企业应用的 access_token"
+        }
+        if mode == .gateway, trimmedEndpoint.isEmpty {
+            return DingTalkShiftError.invalidEndpoint.localizedDescription
+        }
+
+        let candidate = AttendanceSettings(
+            isEnabled: true,
+            mode: mode,
+            userID: trimmedUserID,
+            operatorUserID: trimmedOperator,
+            gatewayEndpoint: trimmedEndpoint
+        )
+        let configuration = AttendanceSyncConfiguration(
+            settings: candidate,
+            accessToken: trimmedAccessToken,
+            gatewayToken: trimmedGatewayToken.isEmpty ? nil : trimmedGatewayToken
+        )
+
+        do {
+            _ = try await shiftService.testConnection(
+                configuration: configuration,
+                calendar: calendar
+            )
+            switch mode {
+            case .direct:
+                try KeychainStore.save(
+                    password: trimmedAccessToken,
+                    account: KeychainStore.attendanceAccessTokenAccount
+                )
+                KeychainStore.deletePassword(
+                    account: KeychainStore.attendanceGatewayTokenAccount
+                )
+            case .gateway:
+                if trimmedGatewayToken.isEmpty {
+                    KeychainStore.deletePassword(
+                        account: KeychainStore.attendanceGatewayTokenAccount
+                    )
+                } else {
+                    try KeychainStore.save(
+                        password: trimmedGatewayToken,
+                        account: KeychainStore.attendanceGatewayTokenAccount
+                    )
+                }
+                KeychainStore.deletePassword(
+                    account: KeychainStore.attendanceAccessTokenAccount
+                )
+            case .imageImport:
+                return "图片识别班次请在识别页面保存"
+            }
+            settings.attendance = candidate
+            sharedStore.saveSettings(settings)
+            lastError = nil
+            await sync(force: true)
+            return lastError
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
+    func disconnectAttendance() {
+        KeychainStore.deletePassword(
+            account: KeychainStore.attendanceAccessTokenAccount
+        )
+        KeychainStore.deletePassword(
+            account: KeychainStore.attendanceGatewayTokenAccount
+        )
+        settings.attendance = .default
+        sharedStore.saveSettings(settings)
+        snapshot.attendanceShifts = settings.source == .demo
+            ? DemoData.makeAttendanceShifts()
+            : []
+        snapshot.lastError = nil
+        lastError = nil
+        sharedStore.saveSnapshot(snapshot)
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    func importAttendanceShifts(
+        _ shifts: [AttendanceShift],
+        replacingExistingImageImport: Bool = false
+    ) {
+        guard !shifts.isEmpty else {
+            actionMessage = "没有可保存的班次"
+            return
+        }
+        let importedDays = Set(shifts.map { calendar.startOfDay(for: $0.date).timeIntervalSince1970 })
+        var merged = snapshot.attendanceShifts.filter { shift in
+            if replacingExistingImageImport && shift.sourceLabel == "图片识别" {
+                return false
+            }
+            return !importedDays.contains(calendar.startOfDay(for: shift.date).timeIntervalSince1970)
+        }
+        merged.append(contentsOf: shifts)
+        merged.sort { $0.date < $1.date }
+        snapshot.attendanceShifts = merged
+        snapshot.lastError = nil
+        settings.attendance.mode = .imageImport
+        settings.attendance.isEnabled = true
+        lastError = nil
+        sharedStore.saveSettings(settings)
+        sharedStore.saveSnapshot(snapshot)
+        WidgetCenter.shared.reloadAllTimelines()
+        actionMessage = "已保存 \(shifts.count) 天班次，并更新日历与小组件"
+    }
+
+    func addToSystemCalendar(_ event: CalendarEvent) async {
+        do {
+            _ = try await eventKitService.addToSystemCalendar(event)
+            actionMessage = "已添加到系统日历，并设置提前 15 分钟提醒"
+            systemAuthorizationStatus = eventKitService.authorizationStatus
+            systemCalendars = eventKitService.calendars()
+        } catch {
+            actionMessage = error.localizedDescription
+        }
+    }
+
+    func openToday() {
+        if refreshToday(forceSelection: true) {
+            Task { await sync(force: true) }
+        }
+    }
+
+    func showPreviousMonth() {
+        displayedMonth = calendar.addingMonths(-1, to: displayedMonth)
+        selectedDate = displayedMonth
+    }
+
+    func showNextMonth() {
+        displayedMonth = calendar.addingMonths(1, to: displayedMonth)
+        selectedDate = displayedMonth
+    }
+
+    private func performSync() async {
+        refreshToday()
+        let now = Date()
+        let rangeStart = calendar.date(byAdding: .day, value: -14, to: calendar.startOfDay(for: now)) ?? now
+        let rangeEnd = calendar.date(byAdding: .day, value: 120, to: calendar.startOfDay(for: now)) ?? now
+
+        do {
+            var nextSnapshot: CalendarSnapshot
+            switch settings.source {
+            case .demo:
+                nextSnapshot = DemoData.snapshot(now: now)
+
+            case .systemCalendar:
+                guard eventKitService.hasReadAccess else {
+                    throw EventKitServiceError.accessDenied
+                }
+                let events = try eventKitService.fetchEvents(
+                    calendarIDs: settings.selectedSystemCalendarIDs,
+                    rangeStart: rangeStart,
+                    rangeEnd: rangeEnd
+                )
+                nextSnapshot = CalendarSnapshot(
+                    generatedAt: now,
+                    events: events,
+                    source: .systemCalendar,
+                    sourceLabel: "系统日历",
+                    connectedCalendarCount: settings.selectedSystemCalendarIDs?.count ?? systemCalendars.count,
+                    lastError: nil
+                )
+
+            case .dingTalkCalDAV:
+                let username = settings.calDAVUsername.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !username.isEmpty,
+                      let password = KeychainStore.loadPassword(
+                        account: KeychainStore.calDAVPasswordAccount
+                      ),
+                      !password.isEmpty else {
+                    throw CalDAVError.missingCredentials
+                }
+                let configuration = CalDAVConfiguration(
+                    server: settings.calDAVServer,
+                    username: username,
+                    password: password
+                )
+                let result = try await calDAVService.sync(
+                    configuration: configuration,
+                    rangeStart: rangeStart,
+                    rangeEnd: rangeEnd
+                )
+                nextSnapshot = CalendarSnapshot(
+                    generatedAt: now,
+                    events: result.events,
+                    source: .dingTalkCalDAV,
+                    sourceLabel: result.calendarNames.joined(separator: "、").nilIfBlank ?? "钉钉主日历",
+                    connectedCalendarCount: result.calendarCount,
+                    lastError: nil
+                )
+            }
+
+            var attendanceError: String?
+            if settings.attendance.isEnabled {
+                if settings.attendance.mode == .imageImport {
+                    nextSnapshot.attendanceShifts = snapshot.attendanceShifts
+                } else if let configuration = attendanceConfiguration() {
+                    do {
+                        let shiftStart = calendar.date(
+                            byAdding: .day,
+                            value: -14,
+                            to: calendar.startOfDay(for: now)
+                        ) ?? rangeStart
+                        let shiftEnd = calendar.date(
+                            byAdding: .day,
+                            value: 60,
+                            to: calendar.startOfDay(for: now)
+                        ) ?? rangeEnd
+                        let result = try await shiftService.sync(
+                            configuration: configuration,
+                            rangeStart: shiftStart,
+                            rangeEnd: shiftEnd,
+                            calendar: calendar
+                        )
+                        nextSnapshot.attendanceShifts = result.shifts
+                    } catch {
+                        attendanceError = "排班同步失败：\(error.localizedDescription)"
+                        nextSnapshot.attendanceShifts = snapshot.attendanceShifts
+                    }
+                } else {
+                    attendanceError = "排班同步配置不完整，请重新配置考勤班次"
+                    nextSnapshot.attendanceShifts = snapshot.attendanceShifts
+                }
+            } else if settings.source != .demo {
+                nextSnapshot.attendanceShifts = []
+            }
+            nextSnapshot.lastError = attendanceError
+            snapshot = nextSnapshot
+            lastError = attendanceError
+            sharedStore.saveSnapshot(nextSnapshot)
+            WidgetCenter.shared.reloadAllTimelines()
+            if settings.source != .demo || settings.attendance.isEnabled {
+                BackgroundRefreshScheduler.schedule()
+            }
+        } catch {
+            lastError = error.localizedDescription
+            var failedSnapshot = snapshot
+            failedSnapshot.source = settings.source
+            failedSnapshot.sourceLabel = settings.source.title
+            failedSnapshot.lastError = error.localizedDescription
+            snapshot = failedSnapshot
+            sharedStore.saveSnapshot(failedSnapshot)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+
+    private func attendanceConfiguration() -> AttendanceSyncConfiguration? {
+        let attendance = settings.attendance
+        guard attendance.hasIdentity else {
+            return nil
+        }
+        switch attendance.mode {
+        case .direct:
+            guard let token = KeychainStore.loadPassword(
+                account: KeychainStore.attendanceAccessTokenAccount
+            ), !token.isEmpty else {
+                return nil
+            }
+            return AttendanceSyncConfiguration(
+                settings: attendance,
+                accessToken: token,
+                gatewayToken: nil
+            )
+        case .gateway:
+            guard !attendance.gatewayEndpoint
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .isEmpty else {
+                return nil
+            }
+            return AttendanceSyncConfiguration(
+                settings: attendance,
+                accessToken: "",
+                gatewayToken: KeychainStore.loadPassword(
+                    account: KeychainStore.attendanceGatewayTokenAccount
+                )
+            )
+        case .imageImport:
+            return nil
+        }
+    }
+}
+
+enum BackgroundRefreshScheduler {
+    static func schedule() {
+        let request = BGAppRefreshTaskRequest(identifier: SharedConfig.refreshTaskIdentifier)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 30 * 60)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+}
+
+private extension String {
+    var nilIfBlank: String? {
+        let trimmed = trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+}

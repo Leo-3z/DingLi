@@ -1,0 +1,947 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+
+		14118FB76DFE776250FDA5AD /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 192316281ED2E65D7CCEC48C /* AppDelegate.swift */; };
+
+		731315750ECEB1507F4137C1 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EBB25F467846BCD84F3ACC0 /* AppModel.swift */; };
+
+		DEFCEC95C126F62DE55BD8BB /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E6991E6B0D2AE32D08004AE /* DesignSystem.swift */; };
+
+		D8AAF04D765C004186B019FC /* DingLiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E4A3CE73CA77384081AA427 /* DingLiApp.swift */; };
+
+		B1F8A394E6CC6EA55C99DDDA /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 792C3CDA1D7FB572BC3C94F9 /* RootView.swift */; };
+
+		544FCDA004F77FE1FFCC4471 /* CalDAVService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D31ECD2C52306EC3E904FAD /* CalDAVService.swift */; };
+
+		BC857836A7B7B56177E06288 /* DingTalkShiftService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B18554B7FE8CED2A5341A4 /* DingTalkShiftService.swift */; };
+
+		7682F0B464141989F38440C6 /* EventKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E772ADF98C02FE999D09172 /* EventKitService.swift */; };
+
+		0DE407CBE183A0DDB41795C7 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDE3FE093ED97D751300D20E /* KeychainStore.swift */; };
+
+		E8D93E5BB8137908F0A5291C /* ShiftOCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CFB83E5D3D34DFF49ABB341 /* ShiftOCRService.swift */; };
+
+		6B6E78A40781DD74FFEE9F91 /* CalendarMonthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09AD770358D8AB3C7000CB5 /* CalendarMonthView.swift */; };
+
+		37E86032B20B826F01E5E096 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C6AC37B12ED3164D178E4DC /* Components.swift */; };
+
+		73E4E387ACEC13BE389735C5 /* DingTalkSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5892CA23F1DEBD95AB64D61F /* DingTalkSetupView.swift */; };
+
+		5D35AF095FE4E402C5A77242 /* DingTalkShiftSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA76CDCBD007695809D18FF /* DingTalkShiftSetupView.swift */; };
+
+		9A443FE71CC4A31985D34B40 /* EventDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60896EB987FACFD4CFE56EA /* EventDetailView.swift */; };
+
+		BB77D5EE8132A687D2874EE5 /* ShiftDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590ED51E10724B6448A6BFEE /* ShiftDetailView.swift */; };
+
+		453E89E3C6DCC71EADF4B0BA /* ShiftOCRImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5548AD9AED147BE5BF6C37B3 /* ShiftOCRImportView.swift */; };
+
+		A6D6379544BEA035B5329C51 /* SourcesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA21497737BE21743F89B685 /* SourcesView.swift */; };
+
+		41C96E4CCA38C23F8588090C /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C20EED74F7F5AA16610541B /* TodayView.swift */; };
+
+		8A26A062CA3011DEFA3C2FC5 /* AttendanceShiftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C456C8CAFEF80D0C263DA06B /* AttendanceShiftModels.swift */; };
+
+		978216DA92CBE22B86BF682E /* AttendanceShiftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C456C8CAFEF80D0C263DA06B /* AttendanceShiftModels.swift */; };
+
+		D974DB69F69D9D4036BD0D6E /* AttendanceShiftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C456C8CAFEF80D0C263DA06B /* AttendanceShiftModels.swift */; };
+
+		7CE32CC6762008313B1FEB93 /* CalDAVSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC5B0E06AC385B06187939A /* CalDAVSupport.swift */; };
+
+		FEED83EA1AECED5EFA7FBA39 /* CalDAVSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC5B0E06AC385B06187939A /* CalDAVSupport.swift */; };
+
+		F2BD84C139C0FBC5E623400A /* CalDAVSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAC5B0E06AC385B06187939A /* CalDAVSupport.swift */; };
+
+		AEBF53850E5D25F0CC008931 /* CalendarModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F9046D24F2C4CB7B90B1A3C /* CalendarModels.swift */; };
+
+		2FD3B846E3271660AC3A4789 /* CalendarModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F9046D24F2C4CB7B90B1A3C /* CalendarModels.swift */; };
+
+		4CA620EEB487B6C420ECC379 /* CalendarModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F9046D24F2C4CB7B90B1A3C /* CalendarModels.swift */; };
+
+		2F29E01E48A55A7F75A5C542 /* DateHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EDC9DD4FDDD8F7379527274 /* DateHelpers.swift */; };
+
+		17CE4618BAAAE8A357E0C1FD /* DateHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EDC9DD4FDDD8F7379527274 /* DateHelpers.swift */; };
+
+		B092958695BB16877F5D95EA /* DateHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EDC9DD4FDDD8F7379527274 /* DateHelpers.swift */; };
+
+		80100CC746558E6E8E7E23D3 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3850156D4FAFE4C15D453B48 /* DemoData.swift */; };
+
+		BD9D6CDD3CD9A95A3C0F8A27 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3850156D4FAFE4C15D453B48 /* DemoData.swift */; };
+
+		05343B201F12442686E9FCA3 /* DemoData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3850156D4FAFE4C15D453B48 /* DemoData.swift */; };
+
+		A229FD1FE785C17255B94825 /* ICSParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71CCD3FA3F32DF67E9E345D6 /* ICSParser.swift */; };
+
+		D56A1E78167FEEF1A98C609B /* ICSParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71CCD3FA3F32DF67E9E345D6 /* ICSParser.swift */; };
+
+		DCFCE5D68AABF727D3C7517F /* ICSParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71CCD3FA3F32DF67E9E345D6 /* ICSParser.swift */; };
+
+		7D40EBB3F533F29A2CB7D1CA /* RecurrenceExpander.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FE4EF146F87B9132EDFA6B6 /* RecurrenceExpander.swift */; };
+
+		0D5975A06680FAFE26B14049 /* RecurrenceExpander.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FE4EF146F87B9132EDFA6B6 /* RecurrenceExpander.swift */; };
+
+		286CFAF5C9B1E259277EDF5E /* RecurrenceExpander.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FE4EF146F87B9132EDFA6B6 /* RecurrenceExpander.swift */; };
+
+		3AFCE7723A0FFBBD054C4961 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9657CC43A2D6BA4C8601EC6 /* SharedStore.swift */; };
+
+		21202B0D00429FC95E3B524E /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9657CC43A2D6BA4C8601EC6 /* SharedStore.swift */; };
+
+		90AAADEA957A370983BB1123 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9657CC43A2D6BA4C8601EC6 /* SharedStore.swift */; };
+
+		7FF1088648459C2C0E670791 /* ShiftOCRParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5808DEF81F4CF6CB8C2B6FF /* ShiftOCRParser.swift */; };
+
+		687C84EC97BCED342E85F6CE /* ShiftOCRParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5808DEF81F4CF6CB8C2B6FF /* ShiftOCRParser.swift */; };
+
+		FB3A0313066C486CEE1C76D9 /* ShiftOCRParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5808DEF81F4CF6CB8C2B6FF /* ShiftOCRParser.swift */; };
+
+		818D48F9F0994CC8B39AFF43 /* ThemeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 204A6EF9F636168E91869A9A /* ThemeModels.swift */; };
+
+		EC33C80F652E68A566BEB760 /* ThemeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 204A6EF9F636168E91869A9A /* ThemeModels.swift */; };
+
+		7E0601B3E24B5B66DB9494EC /* ThemeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 204A6EF9F636168E91869A9A /* ThemeModels.swift */; };
+
+		4A67024EF420CFD7038EE221 /* CalendarTimelineProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A20ABA09499E435FF74019 /* CalendarTimelineProvider.swift */; };
+
+		5BE2AFE4FDF06B17A2E28615 /* CalendarWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6BFE2CFF8CA91F9B3D41D7 /* CalendarWidgetViews.swift */; };
+
+		006BD83012E5EED00C560832 /* DingLiWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F28DD7945F13B1E0E7953EE3 /* DingLiWidgetBundle.swift */; };
+
+		C7710375799F084A084C2C60 /* AttendanceShiftCodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9B4B44914A6DCAEC595B17 /* AttendanceShiftCodecTests.swift */; };
+
+		D814234771DAAC47A91BAA1E /* CalDAVSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96170C009D27C4641F6BCE27 /* CalDAVSupportTests.swift */; };
+
+		7E4BC17DF302576994ED4344 /* ICSParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72584FA697BD5602E2EBF18 /* ICSParserTests.swift */; };
+
+		2C02718123461926860B22C7 /* RecurrenceExpanderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE70836D54939D7E2A8597E /* RecurrenceExpanderTests.swift */; };
+
+		EA1023F4AF29E425AD0C67E9 /* ShiftOCRParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B4665E2E205C9AD0F6E0055 /* ShiftOCRParserTests.swift */; };
+
+		C1C88F09E8F953EF0AD0DCBD /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74AAF4888068808584F15DA4 /* TestSupport.swift */; };
+
+		2E1132154EDD0E1DCB63EBD0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FE84D6E17A681BCE6E37D9BC /* Assets.xcassets */; };
+
+		B22DCD38F1FAF5E4398E06F6 /* DingLiWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2164CDA092D250A1DD11BDCE /* DingLiWidget.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+
+/* End PBXBuildFile section */
+
+
+/* Begin PBXContainerItemProxy section */
+
+		A11BCDC9A126B7EF737063FF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 994B4DBDDA34C670DD169CE3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2C340AB159611D6C1CCD1BC8;
+			remoteInfo = DingLiWidget;
+		};
+
+/* End PBXContainerItemProxy section */
+
+
+/* Begin PBXCopyFilesBuildPhase section */
+
+		F819311CDDBFE7D22D985180 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B22DCD38F1FAF5E4398E06F6 /* DingLiWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+/* End PBXCopyFilesBuildPhase section */
+
+
+/* Begin PBXFileReference section */
+
+		C456C8CAFEF80D0C263DA06B /* AttendanceShiftModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceShiftModels.swift; sourceTree = "<group>"; };
+
+		AAC5B0E06AC385B06187939A /* CalDAVSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalDAVSupport.swift; sourceTree = "<group>"; };
+
+		9F9046D24F2C4CB7B90B1A3C /* CalendarModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarModels.swift; sourceTree = "<group>"; };
+
+		2EDC9DD4FDDD8F7379527274 /* DateHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateHelpers.swift; sourceTree = "<group>"; };
+
+		3850156D4FAFE4C15D453B48 /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
+
+		71CCD3FA3F32DF67E9E345D6 /* ICSParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICSParser.swift; sourceTree = "<group>"; };
+
+		2FE4EF146F87B9132EDFA6B6 /* RecurrenceExpander.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurrenceExpander.swift; sourceTree = "<group>"; };
+
+		C9657CC43A2D6BA4C8601EC6 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
+
+		F5808DEF81F4CF6CB8C2B6FF /* ShiftOCRParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftOCRParser.swift; sourceTree = "<group>"; };
+
+		204A6EF9F636168E91869A9A /* ThemeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeModels.swift; sourceTree = "<group>"; };
+
+		192316281ED2E65D7CCEC48C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+
+		1EBB25F467846BCD84F3ACC0 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+
+		9E6991E6B0D2AE32D08004AE /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+
+		1E4A3CE73CA77384081AA427 /* DingLiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DingLiApp.swift; sourceTree = "<group>"; };
+
+		792C3CDA1D7FB572BC3C94F9 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+
+		4D31ECD2C52306EC3E904FAD /* CalDAVService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalDAVService.swift; sourceTree = "<group>"; };
+
+		81B18554B7FE8CED2A5341A4 /* DingTalkShiftService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DingTalkShiftService.swift; sourceTree = "<group>"; };
+
+		8E772ADF98C02FE999D09172 /* EventKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventKitService.swift; sourceTree = "<group>"; };
+
+		FDE3FE093ED97D751300D20E /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+
+		3CFB83E5D3D34DFF49ABB341 /* ShiftOCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftOCRService.swift; sourceTree = "<group>"; };
+
+		A09AD770358D8AB3C7000CB5 /* CalendarMonthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarMonthView.swift; sourceTree = "<group>"; };
+
+		4C6AC37B12ED3164D178E4DC /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+
+		5892CA23F1DEBD95AB64D61F /* DingTalkSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DingTalkSetupView.swift; sourceTree = "<group>"; };
+
+		9AA76CDCBD007695809D18FF /* DingTalkShiftSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DingTalkShiftSetupView.swift; sourceTree = "<group>"; };
+
+		A60896EB987FACFD4CFE56EA /* EventDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventDetailView.swift; sourceTree = "<group>"; };
+
+		590ED51E10724B6448A6BFEE /* ShiftDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftDetailView.swift; sourceTree = "<group>"; };
+
+		5548AD9AED147BE5BF6C37B3 /* ShiftOCRImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftOCRImportView.swift; sourceTree = "<group>"; };
+
+		FA21497737BE21743F89B685 /* SourcesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcesView.swift; sourceTree = "<group>"; };
+
+		9C20EED74F7F5AA16610541B /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+
+		39A20ABA09499E435FF74019 /* CalendarTimelineProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarTimelineProvider.swift; sourceTree = "<group>"; };
+
+		8D6BFE2CFF8CA91F9B3D41D7 /* CalendarWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidgetViews.swift; sourceTree = "<group>"; };
+
+		F28DD7945F13B1E0E7953EE3 /* DingLiWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DingLiWidgetBundle.swift; sourceTree = "<group>"; };
+
+		2B9B4B44914A6DCAEC595B17 /* AttendanceShiftCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceShiftCodecTests.swift; sourceTree = "<group>"; };
+
+		96170C009D27C4641F6BCE27 /* CalDAVSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalDAVSupportTests.swift; sourceTree = "<group>"; };
+
+		B72584FA697BD5602E2EBF18 /* ICSParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICSParserTests.swift; sourceTree = "<group>"; };
+
+		FAE70836D54939D7E2A8597E /* RecurrenceExpanderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurrenceExpanderTests.swift; sourceTree = "<group>"; };
+
+		8B4665E2E205C9AD0F6E0055 /* ShiftOCRParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftOCRParserTests.swift; sourceTree = "<group>"; };
+
+		74AAF4888068808584F15DA4 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+
+		FE84D6E17A681BCE6E37D9BC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+
+		B7EB01166D9B904354029F8F /* DingLi-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = DingLi-Info.plist; sourceTree = "<group>"; };
+
+		22CE98181358D722D12DC1B8 /* DingLiWidget-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = DingLiWidget-Info.plist; sourceTree = "<group>"; };
+
+		75C98C72EBDB3619632F47CF /* DingLi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DingLi.entitlements; sourceTree = "<group>"; };
+
+		75FA59AE63569E60CA114A0D /* DingLiWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DingLiWidget.entitlements; sourceTree = "<group>"; };
+
+		03F959793D2BAFEE9B1F5E4F /* DingLi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DingLi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		2164CDA092D250A1DD11BDCE /* DingLiWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DingLiWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		C7498E2D48B24381DA8C8A84 /* DingLiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DingLiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+/* End PBXFileReference section */
+
+
+/* Begin PBXFrameworksBuildPhase section */
+
+		02C5A5DEDEC3C5E9A50BFA87 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		A221EDFC7FF5FA95D74DD733 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		A2B30248C60E2518BEC95BC4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+/* End PBXFrameworksBuildPhase section */
+
+
+/* Begin PBXGroup section */
+
+		7C9CCB6FD00DA64CC7775178 /* Main */ = {
+			isa = PBXGroup;
+			children = (
+				5BE5F94441099983C3E6A3CF /* Shared */,
+				4D07BC476010FE463ACF64AC /* DingLi */,
+				69E0F1644490CCD02F0B1E41 /* DingLiWidget */,
+				582368B0AEF7506639380A33 /* DingLiTests */,
+				D11B9996EAB40CB042E3C3E1 /* Config */,
+				B4BCD71F1AF7840413241CF6 /* Resources */,
+				2FF01CC21C70008AED41F77B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+
+		5BE5F94441099983C3E6A3CF /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				C456C8CAFEF80D0C263DA06B /* AttendanceShiftModels.swift */,
+				AAC5B0E06AC385B06187939A /* CalDAVSupport.swift */,
+				9F9046D24F2C4CB7B90B1A3C /* CalendarModels.swift */,
+				2EDC9DD4FDDD8F7379527274 /* DateHelpers.swift */,
+				3850156D4FAFE4C15D453B48 /* DemoData.swift */,
+				71CCD3FA3F32DF67E9E345D6 /* ICSParser.swift */,
+				2FE4EF146F87B9132EDFA6B6 /* RecurrenceExpander.swift */,
+				C9657CC43A2D6BA4C8601EC6 /* SharedStore.swift */,
+				F5808DEF81F4CF6CB8C2B6FF /* ShiftOCRParser.swift */,
+				204A6EF9F636168E91869A9A /* ThemeModels.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+
+		4D07BC476010FE463ACF64AC /* DingLi */ = {
+			isa = PBXGroup;
+			children = (
+				192316281ED2E65D7CCEC48C /* AppDelegate.swift */,
+				1EBB25F467846BCD84F3ACC0 /* AppModel.swift */,
+				9E6991E6B0D2AE32D08004AE /* DesignSystem.swift */,
+				1E4A3CE73CA77384081AA427 /* DingLiApp.swift */,
+				792C3CDA1D7FB572BC3C94F9 /* RootView.swift */,
+				A95AEC290D5AE31ED17F81DA /* Services */,
+				B6C87F0CE0E9C5BE805E8300 /* Views */,
+			);
+			path = DingLi;
+			sourceTree = "<group>";
+		};
+
+		A95AEC290D5AE31ED17F81DA /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				4D31ECD2C52306EC3E904FAD /* CalDAVService.swift */,
+				81B18554B7FE8CED2A5341A4 /* DingTalkShiftService.swift */,
+				8E772ADF98C02FE999D09172 /* EventKitService.swift */,
+				FDE3FE093ED97D751300D20E /* KeychainStore.swift */,
+				3CFB83E5D3D34DFF49ABB341 /* ShiftOCRService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+
+		B6C87F0CE0E9C5BE805E8300 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A09AD770358D8AB3C7000CB5 /* CalendarMonthView.swift */,
+				4C6AC37B12ED3164D178E4DC /* Components.swift */,
+				5892CA23F1DEBD95AB64D61F /* DingTalkSetupView.swift */,
+				9AA76CDCBD007695809D18FF /* DingTalkShiftSetupView.swift */,
+				A60896EB987FACFD4CFE56EA /* EventDetailView.swift */,
+				590ED51E10724B6448A6BFEE /* ShiftDetailView.swift */,
+				5548AD9AED147BE5BF6C37B3 /* ShiftOCRImportView.swift */,
+				FA21497737BE21743F89B685 /* SourcesView.swift */,
+				9C20EED74F7F5AA16610541B /* TodayView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+
+		69E0F1644490CCD02F0B1E41 /* DingLiWidget */ = {
+			isa = PBXGroup;
+			children = (
+				39A20ABA09499E435FF74019 /* CalendarTimelineProvider.swift */,
+				8D6BFE2CFF8CA91F9B3D41D7 /* CalendarWidgetViews.swift */,
+				F28DD7945F13B1E0E7953EE3 /* DingLiWidgetBundle.swift */,
+			);
+			path = DingLiWidget;
+			sourceTree = "<group>";
+		};
+
+		582368B0AEF7506639380A33 /* DingLiTests */ = {
+			isa = PBXGroup;
+			children = (
+				2B9B4B44914A6DCAEC595B17 /* AttendanceShiftCodecTests.swift */,
+				96170C009D27C4641F6BCE27 /* CalDAVSupportTests.swift */,
+				B72584FA697BD5602E2EBF18 /* ICSParserTests.swift */,
+				FAE70836D54939D7E2A8597E /* RecurrenceExpanderTests.swift */,
+				8B4665E2E205C9AD0F6E0055 /* ShiftOCRParserTests.swift */,
+				74AAF4888068808584F15DA4 /* TestSupport.swift */,
+			);
+			path = DingLiTests;
+			sourceTree = "<group>";
+		};
+
+		D11B9996EAB40CB042E3C3E1 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B7EB01166D9B904354029F8F /* DingLi-Info.plist */,
+				22CE98181358D722D12DC1B8 /* DingLiWidget-Info.plist */,
+				75C98C72EBDB3619632F47CF /* DingLi.entitlements */,
+				75FA59AE63569E60CA114A0D /* DingLiWidget.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+
+		B4BCD71F1AF7840413241CF6 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FE84D6E17A681BCE6E37D9BC /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+
+		2FF01CC21C70008AED41F77B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				03F959793D2BAFEE9B1F5E4F /* DingLi.app */,
+				2164CDA092D250A1DD11BDCE /* DingLiWidget.appex */,
+				C7498E2D48B24381DA8C8A84 /* DingLiTests.xctest */,
+			);
+			sourceTree = "<group>";
+		};
+
+/* End PBXGroup section */
+
+
+/* Begin PBXNativeTarget section */
+
+		88B1F6B791E3724A1E346D85 /* DingLi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B8F1F78FDE9E19F04A55C6CA /* Build configuration list for PBXNativeTarget "DingLi" */;
+			buildPhases = (
+				B28A4193BEBDF1A0E02969B5,
+				02C5A5DEDEC3C5E9A50BFA87,
+				3132827D531A3E991B2002FF,
+				F819311CDDBFE7D22D985180,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				48ACCED169135521D4C21756 /* PBXTargetDependency */,
+			);
+			name = DingLi;
+			productName = DingLi;
+			productReference = 03F959793D2BAFEE9B1F5E4F;
+			productType = com.apple.product-type.application;
+		};
+
+		2C340AB159611D6C1CCD1BC8 /* DingLiWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BD62066688A1D6C13061D419 /* Build configuration list for PBXNativeTarget "DingLiWidget" */;
+			buildPhases = (
+				599C09B8172AEA34AE4F3FE9,
+				A221EDFC7FF5FA95D74DD733,
+				EE5FB5FD980889240EECB761,
+			);
+			buildRules = (
+			);
+			dependencies = (
+
+			);
+			name = DingLiWidget;
+			productName = DingLiWidget;
+			productReference = 2164CDA092D250A1DD11BDCE;
+			productType = com.apple.product-type.app-extension;
+		};
+
+		D169F5792BC71185A11851DC /* DingLiTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 380EEE05ADDCF2F96F75287A /* Build configuration list for PBXNativeTarget "DingLiTests" */;
+			buildPhases = (
+				2D3C1EBD8FC504DD79B97896,
+				A2B30248C60E2518BEC95BC4,
+				5E09063669CDB0807316BE38,
+			);
+			buildRules = (
+			);
+			dependencies = (
+
+			);
+			name = DingLiTests;
+			productName = DingLiTests;
+			productReference = C7498E2D48B24381DA8C8A84;
+			productType = com.apple.product-type.bundle.unit-test;
+		};
+
+/* End PBXNativeTarget section */
+
+
+/* Begin PBXProject section */
+
+994B4DBDDA34C670DD169CE3 /* Project object */ = {
+	isa = PBXProject;
+	attributes = {
+		BuildIndependentTargetsInParallel = 1;
+		LastSwiftUpdateCheck = 2700;
+		LastUpgradeCheck = 2700;
+		TargetAttributes = {
+			88B1F6B791E3724A1E346D85 = {
+				CreatedOnToolsVersion = 27.0;
+			};
+			2C340AB159611D6C1CCD1BC8 = {
+				CreatedOnToolsVersion = 27.0;
+			};
+			D169F5792BC71185A11851DC = {
+				CreatedOnToolsVersion = 27.0;
+			};
+		};
+	};
+	buildConfigurationList = 25930F88A38D5770C18A5C14 /* Build configuration list for PBXProject "DingLi" */;
+	compatibilityVersion = "Xcode 14.0";
+	developmentRegion = "zh-Hans";
+	hasScannedForEncodings = 0;
+	knownRegions = (
+		en,
+		Base,
+		"zh-Hans",
+	);
+	mainGroup = 7C9CCB6FD00DA64CC7775178;
+	productRefGroup = 2FF01CC21C70008AED41F77B /* Products */;
+	projectDirPath = "";
+	projectRoot = "";
+	targets = (
+		88B1F6B791E3724A1E346D85 /* DingLi */,
+		2C340AB159611D6C1CCD1BC8 /* DingLiWidget */,
+		D169F5792BC71185A11851DC /* DingLiTests */,
+	);
+};
+
+/* End PBXProject section */
+
+
+/* Begin PBXResourcesBuildPhase section */
+
+		3132827D531A3E991B2002FF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2E1132154EDD0E1DCB63EBD0 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		EE5FB5FD980889240EECB761 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		5E09063669CDB0807316BE38 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+/* End PBXResourcesBuildPhase section */
+
+
+/* Begin PBXSourcesBuildPhase section */
+
+		B28A4193BEBDF1A0E02969B5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				14118FB76DFE776250FDA5AD /* AppDelegate.swift in Sources */,
+				731315750ECEB1507F4137C1 /* AppModel.swift in Sources */,
+				DEFCEC95C126F62DE55BD8BB /* DesignSystem.swift in Sources */,
+				D8AAF04D765C004186B019FC /* DingLiApp.swift in Sources */,
+				B1F8A394E6CC6EA55C99DDDA /* RootView.swift in Sources */,
+				544FCDA004F77FE1FFCC4471 /* CalDAVService.swift in Sources */,
+				BC857836A7B7B56177E06288 /* DingTalkShiftService.swift in Sources */,
+				7682F0B464141989F38440C6 /* EventKitService.swift in Sources */,
+				0DE407CBE183A0DDB41795C7 /* KeychainStore.swift in Sources */,
+				E8D93E5BB8137908F0A5291C /* ShiftOCRService.swift in Sources */,
+				6B6E78A40781DD74FFEE9F91 /* CalendarMonthView.swift in Sources */,
+				37E86032B20B826F01E5E096 /* Components.swift in Sources */,
+				73E4E387ACEC13BE389735C5 /* DingTalkSetupView.swift in Sources */,
+				5D35AF095FE4E402C5A77242 /* DingTalkShiftSetupView.swift in Sources */,
+				9A443FE71CC4A31985D34B40 /* EventDetailView.swift in Sources */,
+				BB77D5EE8132A687D2874EE5 /* ShiftDetailView.swift in Sources */,
+				453E89E3C6DCC71EADF4B0BA /* ShiftOCRImportView.swift in Sources */,
+				A6D6379544BEA035B5329C51 /* SourcesView.swift in Sources */,
+				41C96E4CCA38C23F8588090C /* TodayView.swift in Sources */,
+				8A26A062CA3011DEFA3C2FC5 /* AttendanceShiftModels.swift in Sources */,
+				7CE32CC6762008313B1FEB93 /* CalDAVSupport.swift in Sources */,
+				AEBF53850E5D25F0CC008931 /* CalendarModels.swift in Sources */,
+				2F29E01E48A55A7F75A5C542 /* DateHelpers.swift in Sources */,
+				80100CC746558E6E8E7E23D3 /* DemoData.swift in Sources */,
+				A229FD1FE785C17255B94825 /* ICSParser.swift in Sources */,
+				7D40EBB3F533F29A2CB7D1CA /* RecurrenceExpander.swift in Sources */,
+				3AFCE7723A0FFBBD054C4961 /* SharedStore.swift in Sources */,
+				7FF1088648459C2C0E670791 /* ShiftOCRParser.swift in Sources */,
+				818D48F9F0994CC8B39AFF43 /* ThemeModels.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		599C09B8172AEA34AE4F3FE9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A67024EF420CFD7038EE221 /* CalendarTimelineProvider.swift in Sources */,
+				5BE2AFE4FDF06B17A2E28615 /* CalendarWidgetViews.swift in Sources */,
+				006BD83012E5EED00C560832 /* DingLiWidgetBundle.swift in Sources */,
+				978216DA92CBE22B86BF682E /* AttendanceShiftModels.swift in Sources */,
+				FEED83EA1AECED5EFA7FBA39 /* CalDAVSupport.swift in Sources */,
+				2FD3B846E3271660AC3A4789 /* CalendarModels.swift in Sources */,
+				17CE4618BAAAE8A357E0C1FD /* DateHelpers.swift in Sources */,
+				BD9D6CDD3CD9A95A3C0F8A27 /* DemoData.swift in Sources */,
+				D56A1E78167FEEF1A98C609B /* ICSParser.swift in Sources */,
+				0D5975A06680FAFE26B14049 /* RecurrenceExpander.swift in Sources */,
+				21202B0D00429FC95E3B524E /* SharedStore.swift in Sources */,
+				687C84EC97BCED342E85F6CE /* ShiftOCRParser.swift in Sources */,
+				EC33C80F652E68A566BEB760 /* ThemeModels.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		2D3C1EBD8FC504DD79B97896 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C7710375799F084A084C2C60 /* AttendanceShiftCodecTests.swift in Sources */,
+				D814234771DAAC47A91BAA1E /* CalDAVSupportTests.swift in Sources */,
+				7E4BC17DF302576994ED4344 /* ICSParserTests.swift in Sources */,
+				2C02718123461926860B22C7 /* RecurrenceExpanderTests.swift in Sources */,
+				EA1023F4AF29E425AD0C67E9 /* ShiftOCRParserTests.swift in Sources */,
+				C1C88F09E8F953EF0AD0DCBD /* TestSupport.swift in Sources */,
+				D974DB69F69D9D4036BD0D6E /* AttendanceShiftModels.swift in Sources */,
+				F2BD84C139C0FBC5E623400A /* CalDAVSupport.swift in Sources */,
+				4CA620EEB487B6C420ECC379 /* CalendarModels.swift in Sources */,
+				B092958695BB16877F5D95EA /* DateHelpers.swift in Sources */,
+				05343B201F12442686E9FCA3 /* DemoData.swift in Sources */,
+				DCFCE5D68AABF727D3C7517F /* ICSParser.swift in Sources */,
+				286CFAF5C9B1E259277EDF5E /* RecurrenceExpander.swift in Sources */,
+				90AAADEA957A370983BB1123 /* SharedStore.swift in Sources */,
+				FB3A0313066C486CEE1C76D9 /* ShiftOCRParser.swift in Sources */,
+				7E0601B3E24B5B66DB9494EC /* ThemeModels.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+/* End PBXSourcesBuildPhase section */
+
+
+/* Begin PBXTargetDependency section */
+
+		48ACCED169135521D4C21756 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2C340AB159611D6C1CCD1BC8 /* DingLiWidget */;
+			targetProxy = A11BCDC9A126B7EF737063FF /* PBXContainerItemProxy */;
+		};
+
+/* End PBXTargetDependency section */
+
+
+/* Begin XCBuildConfiguration section */
+
+		CE35D5E1BB6CCA0A89A04C52 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = -Onone;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+
+		8EE5EB542CDA0803BE75B632 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = -O;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+
+		1AB502C0401450F812C5EA38 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = Config/DingLi.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Config/DingLi.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = -;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_STYLE[sdk=macosx*]" = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				DEVELOPMENT_TEAM = 5V6JYYCX4V;
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/DingLi-Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.dingli.5v6jyycx4v;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = "2,6";
+			};
+			name = Debug;
+		};
+
+		938ED2E0C6595181F578DCCC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = Config/DingLi.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Config/DingLi.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = -;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_STYLE[sdk=macosx*]" = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				DEVELOPMENT_TEAM = 5V6JYYCX4V;
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/DingLi-Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.dingli.5v6jyycx4v;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = "2,6";
+			};
+			name = Release;
+		};
+
+		1DE2042B27EAB6D25A6DFC6B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = Config/DingLiWidget.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Config/DingLiWidget.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = -;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_STYLE[sdk=macosx*]" = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				DEVELOPMENT_TEAM = 5V6JYYCX4V;
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/DingLiWidget-Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.dingli.5v6jyycx4v.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = "2,6";
+			};
+			name = Debug;
+		};
+
+		27EF00856CA7E5D3E3A0FCB3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]" = Config/DingLiWidget.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = Config/DingLiWidget.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = -;
+				CODE_SIGN_STYLE = Automatic;
+				"CODE_SIGN_STYLE[sdk=macosx*]" = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				DEVELOPMENT_TEAM = 5V6JYYCX4V;
+				"DEVELOPMENT_TEAM[sdk=macosx*]" = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Config/DingLiWidget-Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.dingli.5v6jyycx4v.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				"TARGETED_DEVICE_FAMILY[sdk=macosx*]" = "2,6";
+			};
+			name = Release;
+		};
+
+		D03BA59A485FB122B966D105 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5V6JYYCX4V;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.dingli.5v6jyycx4v.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+
+		1075C614AB4B4551FFA23CB0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5V6JYYCX4V;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leo.dingli.5v6jyycx4v.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+
+/* End XCBuildConfiguration section */
+
+
+/* Begin XCConfigurationList section */
+
+		25930F88A38D5770C18A5C14 /* Build configuration list for PBXProject "DingLi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CE35D5E1BB6CCA0A89A04C52 /* Debug */,
+				8EE5EB542CDA0803BE75B632 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		B8F1F78FDE9E19F04A55C6CA /* Build configuration list for PBXNativeTarget "DingLi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1AB502C0401450F812C5EA38 /* Debug */,
+				938ED2E0C6595181F578DCCC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		BD62066688A1D6C13061D419 /* Build configuration list for PBXNativeTarget "DingLiWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1DE2042B27EAB6D25A6DFC6B /* Debug */,
+				27EF00856CA7E5D3E3A0FCB3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		380EEE05ADDCF2F96F75287A /* Build configuration list for PBXNativeTarget "DingLiTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D03BA59A485FB122B966D105 /* Debug */,
+				1075C614AB4B4551FFA23CB0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+/* End XCConfigurationList section */
+
+
+	};
+	rootObject = 994B4DBDDA34C670DD169CE3 /* Project object */;
+}
