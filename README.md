@@ -2,7 +2,25 @@
 
 一个原生 SwiftUI 日历与 WidgetKit 桌面小组件 App，面向想要在 iPhone 主屏幕直接查看钉钉日程的用户。最低系统为 iOS 17。
 
-![钉历 Agent 多模型、图片理解、工具卡片与 API Key 直连预览](preview.png)
+![钉历今天、月历、Agent、设置与主动通知完整功能预览](preview.png)
+
+## 产品功能展示
+
+<p align="center">
+  <img src="docs/images/today.png" width="220" alt="今日时间线与班次" />
+  <img src="docs/images/month.png" width="220" alt="月历与彩色班次" />
+  <img src="docs/images/agent-chat.png" width="220" alt="Agent 工具卡片与 Markdown" />
+</p>
+
+<p align="center">
+  <img src="docs/images/agent-welcome.png" width="220" alt="Agent 欢迎页与快捷问题" />
+  <img src="docs/images/settings.png" width="220" alt="设置与同步中心" />
+  <img src="docs/images/notifications.png" width="220" alt="主动排班通知设置" />
+</p>
+
+<p align="center">
+  今天 · 月历 · Agent 工具卡片 · Agent 欢迎页 · 设置 · 主动通知
+</p>
 
 ## 已实现
 
