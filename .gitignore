@@ -9,3 +9,6 @@ xcuserdata/
 *.ipa
 *.dSYM.zip
 *.dSYM
+AgentBackend/node_modules/
+AgentBackend/dist/
+AgentBackend/.env

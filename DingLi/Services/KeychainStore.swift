@@ -6,6 +6,11 @@ enum KeychainStore {
     static let calDAVPasswordAccount = "dingtalk-caldav-password"
     static let attendanceAccessTokenAccount = "dingtalk-attendance-access-token"
     static let attendanceGatewayTokenAccount = "dingtalk-attendance-gateway-token"
+    static let agentProxyTokenAccount = "agent-proxy-bearer-token"
+
+    static func agentProviderAPIKeyAccount(for provider: String) -> String {
+        "agent-provider-api-key-\(provider)"
+    }
 
     static func save(password: String, account: String) throws {
         let data = Data(password.utf8)

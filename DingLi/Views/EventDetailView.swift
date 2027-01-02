@@ -8,6 +8,8 @@ struct EventDetailView: View {
 
     @State private var localMessage: String?
     @State private var isAdding = false
+    @State private var isEditing = false
+    @State private var isConfirmingDelete = false
 
     private var calendar: Calendar {
         model.calendar
@@ -63,6 +65,23 @@ struct EventDetailView: View {
                 }
             } message: {
                 Text(localMessage ?? "")
+            }
+            .sheet(isPresented: $isEditing) {
+                EventEditorView(existingEvent: event, defaultDate: event.start)
+                    .environmentObject(model)
+            }
+            .confirmationDialog(
+                "删除这个本地日程？",
+                isPresented: $isConfirmingDelete,
+                titleVisibility: .visible
+            ) {
+                Button("删除日程", role: .destructive) {
+                    model.deleteLocalEvent(event)
+                    dismiss()
+                }
+                Button("取消", role: .cancel) {}
+            } message: {
+                Text("删除后无法恢复，但不会影响钉钉或系统日历中的原始数据。")
             }
         }
     }
@@ -248,11 +267,11 @@ struct EventDetailView: View {
             Image(systemName: sourceSymbol)
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(AppTheme.primary)
-            Text("由\(event.source.title)同步")
+            Text(event.source == .local ? "钉历本地日程" : "由\(event.source.title)同步")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(AppTheme.textSecondary)
             Spacer()
-            Text("只读快照")
+            Text(event.source == .local ? "可编辑" : "只读快照")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(AppTheme.textTertiary)
         }
@@ -270,6 +289,28 @@ struct EventDetailView: View {
                     .background(AppTheme.primary.opacity(0.08))
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             } else {
+                if event.source == .local {
+                    HStack(spacing: 10) {
+                        Button {
+                            isEditing = true
+                        } label: {
+                            Label("编辑日程", systemImage: "pencil")
+                        }
+                        .buttonStyle(SecondaryActionButtonStyle())
+
+                        Button(role: .destructive) {
+                            isConfirmingDelete = true
+                        } label: {
+                            Label("删除", systemImage: "trash")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(AppTheme.coral)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 44)
+                                .background(AppTheme.coral.opacity(0.08))
+                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        }
+                    }
+                }
                 Button {
                     addToSystemCalendar()
                 } label: {
@@ -311,6 +352,8 @@ struct EventDetailView: View {
             return "message.fill"
         case .systemCalendar:
             return "calendar"
+        case .local:
+            return "calendar.badge.plus"
         }
     }
 

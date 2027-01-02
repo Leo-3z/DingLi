@@ -44,4 +44,29 @@ final class SharedStore: @unchecked Sendable {
         }
         defaults.set(data, forKey: SharedConfig.settingsDefaultsKey)
     }
+
+    func loadShiftOverrides() -> [LocalShiftOverride] {
+        guard let data = defaults.data(forKey: SharedConfig.shiftOverridesDefaultsKey),
+              let overrides = try? decoder.decode([LocalShiftOverride].self, from: data) else {
+            return []
+        }
+        return overrides.sorted { $0.date < $1.date }
+    }
+
+    func saveShiftOverrides(_ overrides: [LocalShiftOverride]) {
+        guard let data = try? encoder.encode(overrides) else {
+            return
+        }
+        defaults.set(data, forKey: SharedConfig.shiftOverridesDefaultsKey)
+    }
+
+    func loadFinalSnapshot(calendar: Calendar) -> CalendarSnapshot {
+        var snapshot = loadSnapshot()
+        snapshot.attendanceShifts = ShiftOverrideResolver.resolve(
+            rawShifts: snapshot.attendanceShifts,
+            overrides: loadShiftOverrides(),
+            calendar: calendar
+        )
+        return snapshot
+    }
 }

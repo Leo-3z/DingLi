@@ -45,6 +45,11 @@
 	<string>用于读取和显示你已接入系统日历的日程，并可将所选日程添加到系统日历。</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>用于读取和显示你已接入系统日历的日程。</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

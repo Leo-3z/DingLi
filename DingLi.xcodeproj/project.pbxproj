@@ -24,7 +24,11 @@
 
 		7682F0B464141989F38440C6 /* EventKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E772ADF98C02FE999D09172 /* EventKitService.swift */; };
 
+		00282E106DEDD367A7BF8B39 /* EventReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 269F05FAC95CDA7BD7D3E4E7 /* EventReminderScheduler.swift */; };
+
 		0DE407CBE183A0DDB41795C7 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDE3FE093ED97D751300D20E /* KeychainStore.swift */; };
+
+		BE26D9F7A29778630232AA43 /* ShiftNotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E494189D31D86F2D03DF8A98 /* ShiftNotificationScheduler.swift */; };
 
 		E8D93E5BB8137908F0A5291C /* ShiftOCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CFB83E5D3D34DFF49ABB341 /* ShiftOCRService.swift */; };
 
@@ -38,6 +42,10 @@
 
 		9A443FE71CC4A31985D34B40 /* EventDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60896EB987FACFD4CFE56EA /* EventDetailView.swift */; };
 
+		38B36B2FB586CBD23083F63C /* EventEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08D792788DA74FF381378702 /* EventEditorView.swift */; };
+
+		148EA3EC39147E2184537779 /* NotificationSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE201DFFC8614FB16E2A2160 /* NotificationSettingsView.swift */; };
+
 		BB77D5EE8132A687D2874EE5 /* ShiftDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 590ED51E10724B6448A6BFEE /* ShiftDetailView.swift */; };
 
 		453E89E3C6DCC71EADF4B0BA /* ShiftOCRImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5548AD9AED147BE5BF6C37B3 /* ShiftOCRImportView.swift */; };
@@ -45,6 +53,30 @@
 		A6D6379544BEA035B5329C51 /* SourcesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA21497737BE21743F89B685 /* SourcesView.swift */; };
 
 		41C96E4CCA38C23F8588090C /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C20EED74F7F5AA16610541B /* TodayView.swift */; };
+
+		31DBA94A8DADD4D363E21D29 /* AgentClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECC4EAA475ED6EEF0F108320 /* AgentClient.swift */; };
+
+		61D6AE82AEBAE09A261FE9EC /* AgentDirectClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FEF6B951A9551F5232C3505 /* AgentDirectClient.swift */; };
+
+		1C1B594E832E4530B1EC2E22 /* AgentImageProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60C97A28C771ED6A8A04FF3 /* AgentImageProcessor.swift */; };
+
+		886BABD8E059B749E5948B43 /* AgentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5088608530AB4AFB819DFF81 /* AgentModels.swift */; };
+
+		45A0E70E3A630A69CDC5755E /* AgentPreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CBF2113B45DEDEBAEB3587 /* AgentPreferencesStore.swift */; };
+
+		86B626260A900DA2A576D422 /* AgentRichContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7899AE6BC2B19979EA530B /* AgentRichContentView.swift */; };
+
+		229A38330489EB92D9526AAE /* AgentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 168DB97D9A063B98D011DDFD /* AgentView.swift */; };
+
+		5E8F7924C86410E4810D27E7 /* AgentViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4413D1609CC9A6428480654 /* AgentViewModel.swift */; };
+
+		6438F09AD56DBF569C3E07A0 /* DingLiAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38083DAA328372F7A0B8E4D /* DingLiAppIntents.swift */; };
+
+		051A51CEF8E5C332DF245EF7 /* AgentCalendarTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C3F2C3964E9B2E0C298587 /* AgentCalendarTools.swift */; };
+
+		822CF62ECAF65795528A3F39 /* AgentCalendarTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C3F2C3964E9B2E0C298587 /* AgentCalendarTools.swift */; };
+
+		0C0C9C112EE92E111465FF11 /* AgentCalendarTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98C3F2C3964E9B2E0C298587 /* AgentCalendarTools.swift */; };
 
 		8A26A062CA3011DEFA3C2FC5 /* AttendanceShiftModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = C456C8CAFEF80D0C263DA06B /* AttendanceShiftModels.swift */; };
 
@@ -64,6 +96,18 @@
 
 		4CA620EEB487B6C420ECC379 /* CalendarModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F9046D24F2C4CB7B90B1A3C /* CalendarModels.swift */; };
 
+		4C91B3D062B95D50DA3357C6 /* CalendarVoiceQueryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D5BF064F39D2CAE8366B8DD /* CalendarVoiceQueryService.swift */; };
+
+		A1360CAF2FD66ECB13392F1B /* CalendarVoiceQueryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D5BF064F39D2CAE8366B8DD /* CalendarVoiceQueryService.swift */; };
+
+		8844EACD8C254392246F68C7 /* CalendarVoiceQueryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D5BF064F39D2CAE8366B8DD /* CalendarVoiceQueryService.swift */; };
+
+		2BD1F68680DD6C96C608EFEB /* DailyShiftNotificationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F756541FA30D8DDF5FB4E9F4 /* DailyShiftNotificationModels.swift */; };
+
+		2CA6C598494D70B6C02DDB38 /* DailyShiftNotificationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F756541FA30D8DDF5FB4E9F4 /* DailyShiftNotificationModels.swift */; };
+
+		7E38F1647F5AEB7F62992B11 /* DailyShiftNotificationModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F756541FA30D8DDF5FB4E9F4 /* DailyShiftNotificationModels.swift */; };
+
 		2F29E01E48A55A7F75A5C542 /* DateHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EDC9DD4FDDD8F7379527274 /* DateHelpers.swift */; };
 
 		17CE4618BAAAE8A357E0C1FD /* DateHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EDC9DD4FDDD8F7379527274 /* DateHelpers.swift */; };
@@ -81,6 +125,18 @@
 		D56A1E78167FEEF1A98C609B /* ICSParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71CCD3FA3F32DF67E9E345D6 /* ICSParser.swift */; };
 
 		DCFCE5D68AABF727D3C7517F /* ICSParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71CCD3FA3F32DF67E9E345D6 /* ICSParser.swift */; };
+
+		7A70906E327C1BF4173C5236 /* LocalEventStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B429F35D1A1B5A94E2F508 /* LocalEventStore.swift */; };
+
+		AB6CA3467F92876373CAB15A /* LocalEventStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B429F35D1A1B5A94E2F508 /* LocalEventStore.swift */; };
+
+		ADC2B6DE6DAEEDC5E969C63C /* LocalEventStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2B429F35D1A1B5A94E2F508 /* LocalEventStore.swift */; };
+
+		86F944240E5CEFF2430BFA53 /* LocalShiftOverride.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE357C00167DE0F49B850B89 /* LocalShiftOverride.swift */; };
+
+		B614CE24BB2724CB5E838019 /* LocalShiftOverride.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE357C00167DE0F49B850B89 /* LocalShiftOverride.swift */; };
+
+		693F722A2E8086BAA066E14C /* LocalShiftOverride.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE357C00167DE0F49B850B89 /* LocalShiftOverride.swift */; };
 
 		7D40EBB3F533F29A2CB7D1CA /* RecurrenceExpander.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FE4EF146F87B9132EDFA6B6 /* RecurrenceExpander.swift */; };
 
@@ -112,9 +168,19 @@
 
 		006BD83012E5EED00C560832 /* DingLiWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F28DD7945F13B1E0E7953EE3 /* DingLiWidgetBundle.swift */; };
 
+		B51D816DC43F615C80A4908F /* AgentCalendarToolsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4742CD00DD5D7885386F946 /* AgentCalendarToolsTests.swift */; };
+
+		E9577D70E3B7092BE5E9BEE8 /* AgentImageProcessorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8386B781264B4884DBB58965 /* AgentImageProcessorTests.swift */; };
+
+		432921EDEF59AB9673A83207 /* AgentViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B96495FFD341992FD214C8C4 /* AgentViewModelTests.swift */; };
+
 		C7710375799F084A084C2C60 /* AttendanceShiftCodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9B4B44914A6DCAEC595B17 /* AttendanceShiftCodecTests.swift */; };
 
 		D814234771DAAC47A91BAA1E /* CalDAVSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96170C009D27C4641F6BCE27 /* CalDAVSupportTests.swift */; };
+
+		77BC25892281D90877AEC7BD /* CalendarVoiceQueryServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98FA99CCEA8BBD61BCB6A7F5 /* CalendarVoiceQueryServiceTests.swift */; };
+
+		F7FF7D2A10038EBEA70A385F /* FeatureUpgradeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 927F212F70D46B68EB58259D /* FeatureUpgradeTests.swift */; };
 
 		7E4BC17DF302576994ED4344 /* ICSParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B72584FA697BD5602E2EBF18 /* ICSParserTests.swift */; };
 
@@ -123,6 +189,20 @@
 		EA1023F4AF29E425AD0C67E9 /* ShiftOCRParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B4665E2E205C9AD0F6E0055 /* ShiftOCRParserTests.swift */; };
 
 		C1C88F09E8F953EF0AD0DCBD /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74AAF4888068808584F15DA4 /* TestSupport.swift */; };
+
+		9ED22FFBE161F44BE7EC5CE0 /* AgentModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5088608530AB4AFB819DFF81 /* AgentModels.swift */; };
+
+		56BD63AA5525AB3087873DC3 /* AgentClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECC4EAA475ED6EEF0F108320 /* AgentClient.swift */; };
+
+		ED9A37B0E3F84386E4C96BD8 /* AgentDirectClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FEF6B951A9551F5232C3505 /* AgentDirectClient.swift */; };
+
+		D3FDE7DFC12C29E6A57B4B21 /* AgentPreferencesStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CBF2113B45DEDEBAEB3587 /* AgentPreferencesStore.swift */; };
+
+		762310C0EFB4DFAB3B0426B8 /* AgentViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4413D1609CC9A6428480654 /* AgentViewModel.swift */; };
+
+		2D56003FCDA28FF6BD243CC2 /* AgentImageProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B60C97A28C771ED6A8A04FF3 /* AgentImageProcessor.swift */; };
+
+		717953B93DA782819B21E633 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDE3FE093ED97D751300D20E /* KeychainStore.swift */; };
 
 		2E1132154EDD0E1DCB63EBD0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FE84D6E17A681BCE6E37D9BC /* Assets.xcassets */; };
 
@@ -163,17 +243,27 @@
 
 /* Begin PBXFileReference section */
 
+		98C3F2C3964E9B2E0C298587 /* AgentCalendarTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentCalendarTools.swift; sourceTree = "<group>"; };
+
 		C456C8CAFEF80D0C263DA06B /* AttendanceShiftModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceShiftModels.swift; sourceTree = "<group>"; };
 
 		AAC5B0E06AC385B06187939A /* CalDAVSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalDAVSupport.swift; sourceTree = "<group>"; };
 
 		9F9046D24F2C4CB7B90B1A3C /* CalendarModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarModels.swift; sourceTree = "<group>"; };
 
+		0D5BF064F39D2CAE8366B8DD /* CalendarVoiceQueryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarVoiceQueryService.swift; sourceTree = "<group>"; };
+
+		F756541FA30D8DDF5FB4E9F4 /* DailyShiftNotificationModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyShiftNotificationModels.swift; sourceTree = "<group>"; };
+
 		2EDC9DD4FDDD8F7379527274 /* DateHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateHelpers.swift; sourceTree = "<group>"; };
 
 		3850156D4FAFE4C15D453B48 /* DemoData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoData.swift; sourceTree = "<group>"; };
 
 		71CCD3FA3F32DF67E9E345D6 /* ICSParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICSParser.swift; sourceTree = "<group>"; };
+
+		F2B429F35D1A1B5A94E2F508 /* LocalEventStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalEventStore.swift; sourceTree = "<group>"; };
+
+		DE357C00167DE0F49B850B89 /* LocalShiftOverride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalShiftOverride.swift; sourceTree = "<group>"; };
 
 		2FE4EF146F87B9132EDFA6B6 /* RecurrenceExpander.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecurrenceExpander.swift; sourceTree = "<group>"; };
 
@@ -199,7 +289,11 @@
 
 		8E772ADF98C02FE999D09172 /* EventKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventKitService.swift; sourceTree = "<group>"; };
 
+		269F05FAC95CDA7BD7D3E4E7 /* EventReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventReminderScheduler.swift; sourceTree = "<group>"; };
+
 		FDE3FE093ED97D751300D20E /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+
+		E494189D31D86F2D03DF8A98 /* ShiftNotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftNotificationScheduler.swift; sourceTree = "<group>"; };
 
 		3CFB83E5D3D34DFF49ABB341 /* ShiftOCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftOCRService.swift; sourceTree = "<group>"; };
 
@@ -213,6 +307,10 @@
 
 		A60896EB987FACFD4CFE56EA /* EventDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventDetailView.swift; sourceTree = "<group>"; };
 
+		08D792788DA74FF381378702 /* EventEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventEditorView.swift; sourceTree = "<group>"; };
+
+		CE201DFFC8614FB16E2A2160 /* NotificationSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationSettingsView.swift; sourceTree = "<group>"; };
+
 		590ED51E10724B6448A6BFEE /* ShiftDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftDetailView.swift; sourceTree = "<group>"; };
 
 		5548AD9AED147BE5BF6C37B3 /* ShiftOCRImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiftOCRImportView.swift; sourceTree = "<group>"; };
@@ -221,15 +319,43 @@
 
 		9C20EED74F7F5AA16610541B /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 
+		ECC4EAA475ED6EEF0F108320 /* AgentClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentClient.swift; sourceTree = "<group>"; };
+
+		9FEF6B951A9551F5232C3505 /* AgentDirectClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentDirectClient.swift; sourceTree = "<group>"; };
+
+		B60C97A28C771ED6A8A04FF3 /* AgentImageProcessor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentImageProcessor.swift; sourceTree = "<group>"; };
+
+		5088608530AB4AFB819DFF81 /* AgentModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentModels.swift; sourceTree = "<group>"; };
+
+		75CBF2113B45DEDEBAEB3587 /* AgentPreferencesStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentPreferencesStore.swift; sourceTree = "<group>"; };
+
+		0E7899AE6BC2B19979EA530B /* AgentRichContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentRichContentView.swift; sourceTree = "<group>"; };
+
+		168DB97D9A063B98D011DDFD /* AgentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentView.swift; sourceTree = "<group>"; };
+
+		A4413D1609CC9A6428480654 /* AgentViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentViewModel.swift; sourceTree = "<group>"; };
+
+		F38083DAA328372F7A0B8E4D /* DingLiAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DingLiAppIntents.swift; sourceTree = "<group>"; };
+
 		39A20ABA09499E435FF74019 /* CalendarTimelineProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarTimelineProvider.swift; sourceTree = "<group>"; };
 
 		8D6BFE2CFF8CA91F9B3D41D7 /* CalendarWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidgetViews.swift; sourceTree = "<group>"; };
 
 		F28DD7945F13B1E0E7953EE3 /* DingLiWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DingLiWidgetBundle.swift; sourceTree = "<group>"; };
 
+		F4742CD00DD5D7885386F946 /* AgentCalendarToolsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentCalendarToolsTests.swift; sourceTree = "<group>"; };
+
+		8386B781264B4884DBB58965 /* AgentImageProcessorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentImageProcessorTests.swift; sourceTree = "<group>"; };
+
+		B96495FFD341992FD214C8C4 /* AgentViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentViewModelTests.swift; sourceTree = "<group>"; };
+
 		2B9B4B44914A6DCAEC595B17 /* AttendanceShiftCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttendanceShiftCodecTests.swift; sourceTree = "<group>"; };
 
 		96170C009D27C4641F6BCE27 /* CalDAVSupportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalDAVSupportTests.swift; sourceTree = "<group>"; };
+
+		98FA99CCEA8BBD61BCB6A7F5 /* CalendarVoiceQueryServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarVoiceQueryServiceTests.swift; sourceTree = "<group>"; };
+
+		927F212F70D46B68EB58259D /* FeatureUpgradeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureUpgradeTests.swift; sourceTree = "<group>"; };
 
 		B72584FA697BD5602E2EBF18 /* ICSParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ICSParserTests.swift; sourceTree = "<group>"; };
 
@@ -306,12 +432,17 @@
 		5BE5F94441099983C3E6A3CF /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				98C3F2C3964E9B2E0C298587 /* AgentCalendarTools.swift */,
 				C456C8CAFEF80D0C263DA06B /* AttendanceShiftModels.swift */,
 				AAC5B0E06AC385B06187939A /* CalDAVSupport.swift */,
 				9F9046D24F2C4CB7B90B1A3C /* CalendarModels.swift */,
+				0D5BF064F39D2CAE8366B8DD /* CalendarVoiceQueryService.swift */,
+				F756541FA30D8DDF5FB4E9F4 /* DailyShiftNotificationModels.swift */,
 				2EDC9DD4FDDD8F7379527274 /* DateHelpers.swift */,
 				3850156D4FAFE4C15D453B48 /* DemoData.swift */,
 				71CCD3FA3F32DF67E9E345D6 /* ICSParser.swift */,
+				F2B429F35D1A1B5A94E2F508 /* LocalEventStore.swift */,
+				DE357C00167DE0F49B850B89 /* LocalShiftOverride.swift */,
 				2FE4EF146F87B9132EDFA6B6 /* RecurrenceExpander.swift */,
 				C9657CC43A2D6BA4C8601EC6 /* SharedStore.swift */,
 				F5808DEF81F4CF6CB8C2B6FF /* ShiftOCRParser.swift */,
@@ -331,6 +462,8 @@
 				792C3CDA1D7FB572BC3C94F9 /* RootView.swift */,
 				A95AEC290D5AE31ED17F81DA /* Services */,
 				B6C87F0CE0E9C5BE805E8300 /* Views */,
+				F9E0A648284A51B7896B3CF7 /* Agent */,
+				1520065B95B8FF2CEC542EBC /* Intents */,
 			);
 			path = DingLi;
 			sourceTree = "<group>";
@@ -342,7 +475,9 @@
 				4D31ECD2C52306EC3E904FAD /* CalDAVService.swift */,
 				81B18554B7FE8CED2A5341A4 /* DingTalkShiftService.swift */,
 				8E772ADF98C02FE999D09172 /* EventKitService.swift */,
+				269F05FAC95CDA7BD7D3E4E7 /* EventReminderScheduler.swift */,
 				FDE3FE093ED97D751300D20E /* KeychainStore.swift */,
+				E494189D31D86F2D03DF8A98 /* ShiftNotificationScheduler.swift */,
 				3CFB83E5D3D34DFF49ABB341 /* ShiftOCRService.swift */,
 			);
 			path = Services;
@@ -357,12 +492,39 @@
 				5892CA23F1DEBD95AB64D61F /* DingTalkSetupView.swift */,
 				9AA76CDCBD007695809D18FF /* DingTalkShiftSetupView.swift */,
 				A60896EB987FACFD4CFE56EA /* EventDetailView.swift */,
+				08D792788DA74FF381378702 /* EventEditorView.swift */,
+				CE201DFFC8614FB16E2A2160 /* NotificationSettingsView.swift */,
 				590ED51E10724B6448A6BFEE /* ShiftDetailView.swift */,
 				5548AD9AED147BE5BF6C37B3 /* ShiftOCRImportView.swift */,
 				FA21497737BE21743F89B685 /* SourcesView.swift */,
 				9C20EED74F7F5AA16610541B /* TodayView.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+
+		F9E0A648284A51B7896B3CF7 /* Agent */ = {
+			isa = PBXGroup;
+			children = (
+				ECC4EAA475ED6EEF0F108320 /* AgentClient.swift */,
+				9FEF6B951A9551F5232C3505 /* AgentDirectClient.swift */,
+				B60C97A28C771ED6A8A04FF3 /* AgentImageProcessor.swift */,
+				5088608530AB4AFB819DFF81 /* AgentModels.swift */,
+				75CBF2113B45DEDEBAEB3587 /* AgentPreferencesStore.swift */,
+				0E7899AE6BC2B19979EA530B /* AgentRichContentView.swift */,
+				168DB97D9A063B98D011DDFD /* AgentView.swift */,
+				A4413D1609CC9A6428480654 /* AgentViewModel.swift */,
+			);
+			path = Agent;
+			sourceTree = "<group>";
+		};
+
+		1520065B95B8FF2CEC542EBC /* Intents */ = {
+			isa = PBXGroup;
+			children = (
+				F38083DAA328372F7A0B8E4D /* DingLiAppIntents.swift */,
+			);
+			path = Intents;
 			sourceTree = "<group>";
 		};
 
@@ -380,8 +542,13 @@
 		582368B0AEF7506639380A33 /* DingLiTests */ = {
 			isa = PBXGroup;
 			children = (
+				F4742CD00DD5D7885386F946 /* AgentCalendarToolsTests.swift */,
+				8386B781264B4884DBB58965 /* AgentImageProcessorTests.swift */,
+				B96495FFD341992FD214C8C4 /* AgentViewModelTests.swift */,
 				2B9B4B44914A6DCAEC595B17 /* AttendanceShiftCodecTests.swift */,
 				96170C009D27C4641F6BCE27 /* CalDAVSupportTests.swift */,
+				98FA99CCEA8BBD61BCB6A7F5 /* CalendarVoiceQueryServiceTests.swift */,
+				927F212F70D46B68EB58259D /* FeatureUpgradeTests.swift */,
 				B72584FA697BD5602E2EBF18 /* ICSParserTests.swift */,
 				FAE70836D54939D7E2A8597E /* RecurrenceExpanderTests.swift */,
 				8B4665E2E205C9AD0F6E0055 /* ShiftOCRParserTests.swift */,
@@ -567,31 +734,49 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				31DBA94A8DADD4D363E21D29 /* AgentClient.swift in Sources */,
+				61D6AE82AEBAE09A261FE9EC /* AgentDirectClient.swift in Sources */,
+				1C1B594E832E4530B1EC2E22 /* AgentImageProcessor.swift in Sources */,
+				886BABD8E059B749E5948B43 /* AgentModels.swift in Sources */,
+				45A0E70E3A630A69CDC5755E /* AgentPreferencesStore.swift in Sources */,
+				86B626260A900DA2A576D422 /* AgentRichContentView.swift in Sources */,
+				229A38330489EB92D9526AAE /* AgentView.swift in Sources */,
+				5E8F7924C86410E4810D27E7 /* AgentViewModel.swift in Sources */,
 				14118FB76DFE776250FDA5AD /* AppDelegate.swift in Sources */,
 				731315750ECEB1507F4137C1 /* AppModel.swift in Sources */,
 				DEFCEC95C126F62DE55BD8BB /* DesignSystem.swift in Sources */,
 				D8AAF04D765C004186B019FC /* DingLiApp.swift in Sources */,
+				6438F09AD56DBF569C3E07A0 /* DingLiAppIntents.swift in Sources */,
 				B1F8A394E6CC6EA55C99DDDA /* RootView.swift in Sources */,
 				544FCDA004F77FE1FFCC4471 /* CalDAVService.swift in Sources */,
 				BC857836A7B7B56177E06288 /* DingTalkShiftService.swift in Sources */,
 				7682F0B464141989F38440C6 /* EventKitService.swift in Sources */,
+				00282E106DEDD367A7BF8B39 /* EventReminderScheduler.swift in Sources */,
 				0DE407CBE183A0DDB41795C7 /* KeychainStore.swift in Sources */,
+				BE26D9F7A29778630232AA43 /* ShiftNotificationScheduler.swift in Sources */,
 				E8D93E5BB8137908F0A5291C /* ShiftOCRService.swift in Sources */,
 				6B6E78A40781DD74FFEE9F91 /* CalendarMonthView.swift in Sources */,
 				37E86032B20B826F01E5E096 /* Components.swift in Sources */,
 				73E4E387ACEC13BE389735C5 /* DingTalkSetupView.swift in Sources */,
 				5D35AF095FE4E402C5A77242 /* DingTalkShiftSetupView.swift in Sources */,
 				9A443FE71CC4A31985D34B40 /* EventDetailView.swift in Sources */,
+				38B36B2FB586CBD23083F63C /* EventEditorView.swift in Sources */,
+				148EA3EC39147E2184537779 /* NotificationSettingsView.swift in Sources */,
 				BB77D5EE8132A687D2874EE5 /* ShiftDetailView.swift in Sources */,
 				453E89E3C6DCC71EADF4B0BA /* ShiftOCRImportView.swift in Sources */,
 				A6D6379544BEA035B5329C51 /* SourcesView.swift in Sources */,
 				41C96E4CCA38C23F8588090C /* TodayView.swift in Sources */,
+				051A51CEF8E5C332DF245EF7 /* AgentCalendarTools.swift in Sources */,
 				8A26A062CA3011DEFA3C2FC5 /* AttendanceShiftModels.swift in Sources */,
 				7CE32CC6762008313B1FEB93 /* CalDAVSupport.swift in Sources */,
 				AEBF53850E5D25F0CC008931 /* CalendarModels.swift in Sources */,
+				4C91B3D062B95D50DA3357C6 /* CalendarVoiceQueryService.swift in Sources */,
+				2BD1F68680DD6C96C608EFEB /* DailyShiftNotificationModels.swift in Sources */,
 				2F29E01E48A55A7F75A5C542 /* DateHelpers.swift in Sources */,
 				80100CC746558E6E8E7E23D3 /* DemoData.swift in Sources */,
 				A229FD1FE785C17255B94825 /* ICSParser.swift in Sources */,
+				7A70906E327C1BF4173C5236 /* LocalEventStore.swift in Sources */,
+				86F944240E5CEFF2430BFA53 /* LocalShiftOverride.swift in Sources */,
 				7D40EBB3F533F29A2CB7D1CA /* RecurrenceExpander.swift in Sources */,
 				3AFCE7723A0FFBBD054C4961 /* SharedStore.swift in Sources */,
 				7FF1088648459C2C0E670791 /* ShiftOCRParser.swift in Sources */,
@@ -607,12 +792,17 @@
 				4A67024EF420CFD7038EE221 /* CalendarTimelineProvider.swift in Sources */,
 				5BE2AFE4FDF06B17A2E28615 /* CalendarWidgetViews.swift in Sources */,
 				006BD83012E5EED00C560832 /* DingLiWidgetBundle.swift in Sources */,
+				822CF62ECAF65795528A3F39 /* AgentCalendarTools.swift in Sources */,
 				978216DA92CBE22B86BF682E /* AttendanceShiftModels.swift in Sources */,
 				FEED83EA1AECED5EFA7FBA39 /* CalDAVSupport.swift in Sources */,
 				2FD3B846E3271660AC3A4789 /* CalendarModels.swift in Sources */,
+				A1360CAF2FD66ECB13392F1B /* CalendarVoiceQueryService.swift in Sources */,
+				2CA6C598494D70B6C02DDB38 /* DailyShiftNotificationModels.swift in Sources */,
 				17CE4618BAAAE8A357E0C1FD /* DateHelpers.swift in Sources */,
 				BD9D6CDD3CD9A95A3C0F8A27 /* DemoData.swift in Sources */,
 				D56A1E78167FEEF1A98C609B /* ICSParser.swift in Sources */,
+				AB6CA3467F92876373CAB15A /* LocalEventStore.swift in Sources */,
+				B614CE24BB2724CB5E838019 /* LocalShiftOverride.swift in Sources */,
 				0D5975A06680FAFE26B14049 /* RecurrenceExpander.swift in Sources */,
 				21202B0D00429FC95E3B524E /* SharedStore.swift in Sources */,
 				687C84EC97BCED342E85F6CE /* ShiftOCRParser.swift in Sources */,
@@ -625,18 +815,35 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				56BD63AA5525AB3087873DC3 /* AgentClient.swift in Sources */,
+				ED9A37B0E3F84386E4C96BD8 /* AgentDirectClient.swift in Sources */,
+				2D56003FCDA28FF6BD243CC2 /* AgentImageProcessor.swift in Sources */,
+				9ED22FFBE161F44BE7EC5CE0 /* AgentModels.swift in Sources */,
+				D3FDE7DFC12C29E6A57B4B21 /* AgentPreferencesStore.swift in Sources */,
+				762310C0EFB4DFAB3B0426B8 /* AgentViewModel.swift in Sources */,
+				717953B93DA782819B21E633 /* KeychainStore.swift in Sources */,
+				B51D816DC43F615C80A4908F /* AgentCalendarToolsTests.swift in Sources */,
+				E9577D70E3B7092BE5E9BEE8 /* AgentImageProcessorTests.swift in Sources */,
+				432921EDEF59AB9673A83207 /* AgentViewModelTests.swift in Sources */,
 				C7710375799F084A084C2C60 /* AttendanceShiftCodecTests.swift in Sources */,
 				D814234771DAAC47A91BAA1E /* CalDAVSupportTests.swift in Sources */,
+				77BC25892281D90877AEC7BD /* CalendarVoiceQueryServiceTests.swift in Sources */,
+				F7FF7D2A10038EBEA70A385F /* FeatureUpgradeTests.swift in Sources */,
 				7E4BC17DF302576994ED4344 /* ICSParserTests.swift in Sources */,
 				2C02718123461926860B22C7 /* RecurrenceExpanderTests.swift in Sources */,
 				EA1023F4AF29E425AD0C67E9 /* ShiftOCRParserTests.swift in Sources */,
 				C1C88F09E8F953EF0AD0DCBD /* TestSupport.swift in Sources */,
+				0C0C9C112EE92E111465FF11 /* AgentCalendarTools.swift in Sources */,
 				D974DB69F69D9D4036BD0D6E /* AttendanceShiftModels.swift in Sources */,
 				F2BD84C139C0FBC5E623400A /* CalDAVSupport.swift in Sources */,
 				4CA620EEB487B6C420ECC379 /* CalendarModels.swift in Sources */,
+				8844EACD8C254392246F68C7 /* CalendarVoiceQueryService.swift in Sources */,
+				7E38F1647F5AEB7F62992B11 /* DailyShiftNotificationModels.swift in Sources */,
 				B092958695BB16877F5D95EA /* DateHelpers.swift in Sources */,
 				05343B201F12442686E9FCA3 /* DemoData.swift in Sources */,
 				DCFCE5D68AABF727D3C7517F /* ICSParser.swift in Sources */,
+				ADC2B6DE6DAEEDC5E969C63C /* LocalEventStore.swift in Sources */,
+				693F722A2E8086BAA066E14C /* LocalShiftOverride.swift in Sources */,
 				286CFAF5C9B1E259277EDF5E /* RecurrenceExpander.swift in Sources */,
 				90AAADEA957A370983BB1123 /* SharedStore.swift in Sources */,
 				FB3A0313066C486CEE1C76D9 /* ShiftOCRParser.swift in Sources */,

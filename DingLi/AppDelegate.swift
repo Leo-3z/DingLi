@@ -1,13 +1,15 @@
 import BackgroundTasks
 import UIKit
+import UserNotifications
 
-final class AppDelegate: NSObject, UIApplicationDelegate {
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     weak var model: AppModel?
 
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
         BGTaskScheduler.shared.register(
             forTaskWithIdentifier: SharedConfig.refreshTaskIdentifier,
             using: nil
@@ -24,6 +26,30 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     func applicationDidEnterBackground(_ application: UIApplication) {
         BackgroundRefreshScheduler.schedule()
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        [.banner, .list, .sound]
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        let userInfo = response.notification.request.content.userInfo
+        guard userInfo[ShiftNotificationDeepLink.dateKey] != nil else {
+            return
+        }
+        await MainActor.run {
+            NotificationCenter.default.post(
+                name: .dingLiOpenDateFromNotification,
+                object: nil,
+                userInfo: userInfo
+            )
+        }
     }
 
     private func handle(_ task: BGAppRefreshTask) {

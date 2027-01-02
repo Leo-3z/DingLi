@@ -3,6 +3,7 @@ import Foundation
 enum SharedConfig {
     static let appGroupID = "group.com.leo.dingli.5v6jyycx4v"
     static let snapshotDefaultsKey = "dingli.calendar.snapshot.v1"
+    static let shiftOverridesDefaultsKey = "dingli.attendance.overrides.v1"
     static let settingsDefaultsKey = "dingli.app.settings.v1"
     static let widgetKind = "DingLiCalendarWidget"
     static let refreshTaskIdentifier = "com.leo.dingli.5v6jyycx4v.refresh"
@@ -13,6 +14,7 @@ enum EventSourceKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case demo
     case dingTalkCalDAV
     case systemCalendar
+    case local
 
     var id: String { rawValue }
 
@@ -24,6 +26,8 @@ enum EventSourceKind: String, Codable, CaseIterable, Identifiable, Sendable {
             return "钉钉日历"
         case .systemCalendar:
             return "系统日历"
+        case .local:
+            return "钉历日程"
         }
     }
 
@@ -35,6 +39,8 @@ enum EventSourceKind: String, Codable, CaseIterable, Identifiable, Sendable {
             return "钉钉"
         case .systemCalendar:
             return "系统"
+        case .local:
+            return "本地"
         }
     }
 }
@@ -69,6 +75,7 @@ struct CalendarEvent: Codable, Identifiable, Hashable, Sendable {
     var colorHex: String
     var status: CalendarEventStatus
     var isRecurring: Bool
+    var reminderMinutesBefore: Int? = nil
 
     var duration: TimeInterval {
         max(0, end.timeIntervalSince(start))

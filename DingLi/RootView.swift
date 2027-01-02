@@ -4,6 +4,7 @@ import UIKit
 private enum AppTab: Hashable {
     case today
     case calendar
+    case agent
     case sources
 }
 
@@ -33,10 +34,18 @@ struct RootView: View {
             .tag(AppTab.calendar)
 
             NavigationStack {
+                AgentView(model: model)
+            }
+            .tabItem {
+                Label("Agent", systemImage: "sparkles")
+            }
+            .tag(AppTab.agent)
+
+            NavigationStack {
                 SourcesView()
             }
             .tabItem {
-                Label("同步", systemImage: "arrow.triangle.2.circlepath")
+                Label("设置", systemImage: "gearshape")
             }
             .tag(AppTab.sources)
         }
@@ -47,6 +56,7 @@ struct RootView: View {
         }
         .sheet(item: $model.selectedShift) { shift in
             ShiftDetailView(shift: shift)
+                .environmentObject(model)
         }
         .sheet(isPresented: $model.isShowingDingTalkSetup) {
             DingTalkSetupView()
@@ -92,6 +102,17 @@ struct RootView: View {
                 Task { await model.sync(force: true) }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .dingLiOpenDateFromNotification)) { notification in
+            guard let userInfo = notification.userInfo,
+                  let date = ShiftNotificationDeepLink.date(
+                    from: userInfo,
+                    calendar: model.calendar
+                  ) else {
+                return
+            }
+            model.openDate(date)
+            selectedTab = .today
+        }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
                 let didChangeDay = model.refreshToday()
@@ -120,7 +141,7 @@ struct RootView: View {
             selectedTab = .today
         case "calendar":
             selectedTab = .calendar
-        case "sources":
+        case "sources", "settings":
             selectedTab = .sources
         case "event":
             let components = URLComponents(url: url, resolvingAgainstBaseURL: false)

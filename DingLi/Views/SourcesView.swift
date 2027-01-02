@@ -4,6 +4,7 @@ import UIKit
 
 struct SourcesView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var isShowingNotifications = false
 
     var body: some View {
         ScrollView {
@@ -19,11 +20,14 @@ struct SourcesView: View {
                     systemCalendarSection
                 case .demo:
                     EmptyView()
+                case .local:
+                    EmptyView()
                 }
 
                 attendanceSection
                 themeSection
                 preferenceSection
+                notificationSection
                 widgetSection
                 privacyFooter
             }
@@ -37,14 +41,18 @@ struct SourcesView: View {
         .onAppear {
             model.refreshSystemCalendars()
         }
+        .sheet(isPresented: $isShowingNotifications) {
+            NotificationSettingsView()
+                .environmentObject(model)
+        }
     }
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("同步")
+            Text("设置")
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .foregroundStyle(AppTheme.textPrimary)
-            Text("数据源、刷新与桌面小组件")
+            Text("同步、连接与桌面小组件")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(AppTheme.textSecondary)
         }
@@ -633,6 +641,56 @@ struct SourcesView: View {
         }
     }
 
+    private var notificationSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(
+                title: "主动通知",
+                detail: model.notificationSettings.isEnabled
+                    ? formattedNotificationTime
+                    : "未开启"
+            )
+            Button {
+                isShowingNotifications = true
+            } label: {
+                HStack(spacing: 12) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(AppTheme.gold.opacity(0.12))
+                        Image(systemName: "bell.badge")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(AppTheme.gold)
+                    }
+                    .frame(width: 40, height: 40)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("每日排班提醒")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(AppTheme.textPrimary)
+                        Text("显示当日和次日最终班次")
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundStyle(AppTheme.textSecondary)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(AppTheme.textTertiary)
+                }
+                .padding(13)
+                .background(AppTheme.surface)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var formattedNotificationTime: String {
+        String(
+            format: "%02d:%02d",
+            model.notificationSettings.hour,
+            model.notificationSettings.minute
+        )
+    }
+
     private var widgetSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(title: "桌面小组件")
@@ -733,6 +791,8 @@ struct SourcesView: View {
             return "message.fill"
         case .systemCalendar:
             return "calendar"
+        case .local:
+            return "calendar.badge.plus"
         }
     }
 }

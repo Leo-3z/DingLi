@@ -170,8 +170,8 @@ struct AttendanceShift: Codable, Hashable, Identifiable, Sendable {
         if !ranges.isEmpty {
             return ranges.joined(separator: " · ")
         }
-        if isRestDay || name.contains("休") {
-            return "排休"
+        if isRestDay || name.contains("休") || name.contains("假") {
+            return name.contains("休") ? name : "休息"
         }
         return "时段待同步"
     }

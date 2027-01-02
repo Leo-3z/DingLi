@@ -20,6 +20,16 @@
   - 内置示例数据。
 - 桌面小组件：小、中、大三种尺寸，以及锁屏单行、矩形、圆形组件。
 - 六套主题配色：森绿、海蓝、暖橙、莓红、琥珀、靛青；主应用和小组件同步切换并持久化。
+- Agent 双连接模式：默认使用 API Key 直连，无需部署服务器；也可切换到自建 Node.js 代理。支持 OpenAI、通义千问、DeepSeek、自定义 OpenAI 兼容接口，以及代理模式下的 Anthropic。
+- Agent 直连安全：个人 API Key 按服务商存入 Keychain，仅通过 HTTPS 直发模型服务商；代理模式改由服务端环境变量保存模型密钥，iOS 不上传个人 Key。
+- Agent 图片理解：每次可附最多 3 张图片；图片在本机缩放并重新编码后发送给当前多模态模型，可结合日程和钉钉排班回答，也支持只发图片不输入文字。
+- Agent 对话体验：支持 Markdown、代码块、工具调用状态，以及排班、日程、周排班、休息日和周摘要结果卡片。
+- Agent 隐私边界：云端授权默认关闭；直连模式的个人 API Key 按服务商存入 Keychain 并只通过 HTTPS 直发模型服务商；代理模式不上传个人 API Key。模型只收到当前问题所需的精简工具结果。
+- Agent 故障隔离：代理不可用只影响对话页，不会改动或阻断原有日历、排班、OCR、小组件与同步。
+- Siri 与快捷指令：通过 App Intents 查询今天的排班、明天的排班、指定日期排班、今天日程、指定日期日程、下一个休息日和本周排班；直接读取现有 App Group 快照。
+- 本地日程：月历可新建、查看、编辑和删除钉历本地日程，支持全天、地点、备注、提醒预设与自定义提前时间。
+- 本地排班覆盖：月历长按日期可快速改为早班、中班、晚班或休息，独立 `LocalShiftOverride` 不改动钉钉原始数据，并支持恢复、查看原始排班和调整具体时段。
+- 主动通知：设置中可开启每日排班提醒、自定义时间，默认 20:30；通知内容同时显示最终排班的当日和次日信息，点击可进入对应日期。
 - 深链：点击小组件中的具体日程可打开 App 并定位到该日程。
 - 后台刷新：`BGAppRefreshTask` 定期拉取，主应用回到前台时也会做节流同步。
 - 安全：钉钉 CalDAV 专用密码只存 Keychain；小组件只读取 App Group 里的只读日程快照。
@@ -30,7 +40,7 @@
 
 ### 1. 钉钉 CalDAV 直连（主方案）
 
-用户在钉钉里生成 CalDAV 专用凭据后填入「同步 → 钉钉日历」：
+用户在钉钉里生成 CalDAV 专用凭据后填入「设置 → 钉钉日历」：
 
 1. 钉钉 → 日历 → 设置 → CalDAV 同步。
 2. 选择 Android 设备并生成用户名、专用密码和服务器地址。
@@ -87,7 +97,7 @@ PROPFIND current-user-principal / calendar-home-set
 - 调用 `topapi/attendance/shift/query` 补齐上下班时段、跨天标记、休息时段和工时。
 - 返回 App 可识别的标准 `shifts` JSON。
 
-部署说明和接口格式见 [Bridge/README.md](Bridge/README.md)。App 内进入「同步 → 考勤班次 → 配置钉钉排班」，选择「HTTPS 网关」，填写网关 URL、Bearer Token、员工 userId 和操作人 userId。
+部署说明和接口格式见 [Bridge/README.md](Bridge/README.md)。App 内进入「设置 → 考勤班次 → 配置钉钉排班」，选择「HTTPS 网关」，填写网关 URL、Bearer Token、员工 userId 和操作人 userId。
 
 ### 2. 官方接口直连（适合临时验证）
 
@@ -110,7 +120,7 @@ App 会直接调用钉钉官方排班列表与班次详情接口，AppSecret 不
 
 ### 3. 图片识别导入与手动编辑（离线兜底）
 
-App 的「同步 → 考勤班次」始终提供「识别图片 / 手动编辑班次」入口：
+App 的「设置 → 考勤班次」始终提供「识别图片 / 手动编辑班次」入口：
 
 - 使用 `PhotosPicker` 选择排班截图，不需要把图片上传到外部服务。
 - 使用 Apple Vision 在本机做简体中文/英文 OCR。
@@ -119,6 +129,87 @@ App 的「同步 → 考勤班次」始终提供「识别图片 / 手动编辑�
 - 内置早班、中班、晚班三套可编辑时间模板；既可按照班次名称批量套用到全部日期，也可选择“全部/早班/中班/晚班”一次覆盖多天的统一时段。
 - 保存后切换到「图片识别」排班来源，替换相同日期的现有班次，并立即刷新月历、今日页和桌面小组件。
 - 日历刷新不会覆盖图片导入的班次；重新配置官方接口或 HTTPS 网关后才会切回网络同步。
+
+## Agent 多模型与图片理解
+
+「Agent」标签页不会直接访问钉钉服务器，也不会把完整日历快照上传到云端：
+
+1. 用户手动开启「云端查询授权」，默认选择「API Key 直连」，填写模型服务商、Base URL、模型名称和 Keychain 中的个人 API Key；授权默认关闭。
+2. 直连模式由 iOS 直接调用 OpenAI Chat Completions 兼容接口，支持文本、图片和 Tool Calling。需要时可在设置中切换到「自建服务器代理」，填写代理地址与令牌。
+3. 输入区可选择最多 3 张图片。App 在本机将图片缩放到最长边不超过 1600 px 并重新编码为 JPEG，单张不超过 2 MB、总量不超过 5 MB。
+4. 直连模式由 `AgentDirectClient` 在 iOS 本地发送请求并维护会话；代理模式继续由 Node.js Provider 网关适配 OpenAI Responses、Anthropic Messages 和各兼容服务。
+5. iOS 在本机对当前内存中的 `CalendarSnapshot` 执行只读工具，只回传该次查询所需的精简结果；最多执行 5 轮工具调用后停止。
+6. 代理认证失败、API Key 无效、上下文过期、超时或断网时只在对话页显示错误；原有日历快照保持不变。
+
+只读工具固定为：
+
+- `query_date_events`：查询指定日期日程；
+- `query_date_shift`：查询指定日期排班；
+- `query_upcoming_week`：查询从指定日期开始的 7 天；
+- `query_next_rest_day`：在当前缓存快照中查找未来最多 60 天的下一个休息日；
+- `generate_weekly_summary`：生成 7 天确定性工作摘要。
+
+主应用没有注册任何创建、修改或删除工具的路径。系统提示、工具清单和只读策略由服务端固定；`provider`、`model`、`baseURL` 允许用户选择，但客户端仍不能覆盖 `tools`、`systemPrompt` 或注入新动作。
+
+### 启动 Agent 代理
+
+代理位于独立的 `AgentBackend/`，与现有钉钉排班网关 `Bridge/dingtalk-shift-gateway.mjs` 分离：
+
+```bash
+cd AgentBackend
+npm install
+cp .env.example .env
+npm test
+npm start
+```
+
+`AgentBackend` 是可选的，只有切换到代理模式才需要部署。`.env` 中 `AGENT_PROXY_TOKEN` 为必填，`OPENAI_API_KEY`、`ANTHROPIC_API_KEY`、`QWEN_API_KEY`、`DEEPSEEK_API_KEY`、`OPENAI_COMPATIBLE_API_KEY` 是代理服务端使用的模型密钥。iOS 代理模式不会把用户个人 API Key 发给代理。默认监听 `127.0.0.1:8788`；部署到 HTTPS 反向代理后，在 App 的代理配置中填写基础地址，例如 `https://agent.example.com`。
+
+详细接口、安全规则和部署说明见 [AgentBackend/README.md](AgentBackend/README.md)。
+
+## Siri 与快捷指令
+
+项目使用 iOS 17 的 App Intents 与 `AppShortcutsProvider`，没有复制排班数据，Intent 直接通过现有 `SharedStore` 读取 App Group 中的 `CalendarSnapshot`：
+
+- 查询今天的排班；
+- 查询明天的排班；
+- 查询指定日期的排班；
+- 查询今天的日程；
+- 查询指定日期的日程；
+- 查询下一个休息日；
+- 查询本周排班。
+
+可用的中文快捷短语包括“查询钉历明天的排班”“钉历明天几点上班”“钉历下一个休息日是什么时候”“查询钉历今天的日程”等。Intent 设置 `openAppWhenRun = false`，App 未打开时也能读取已同步共享快照。
+
+Siri 回答只读取真实同步数据。快照尚未同步、仍为示例数据或没有对应记录时会明确说明，不会用示例数据冒充真实结果。iOS 不允许在 App Shortcut 短语中直接插入 `Date` 参数，因此指定日期快捷指令使用“查询钉历指定日期的排班/日程”，由 Siri 追问日期或在快捷指令 App 中选择日期。
+
+## 本地日程、手动排班与通知
+
+### 本地日程
+
+月历顶部新增“添加日程”入口。日程保存在现有 `CalendarSnapshot.events`，来源标记为 `EventSourceKind.local`，与 `.dingTalkCalDAV`、`.systemCalendar` 和示例数据明确区分。支持标题、开始/结束日期时间、全天、地点、备注和提醒时间。本地日程可以编辑、删除，也可继续使用现有“添加到系统日历”动作，由 `EventKitService` 申请权限并写入默认系统日历。
+
+### 手动班次覆盖
+
+长按月历日期格会显示原生快捷菜单，可改为早班、中班、晚班、休息，或恢复原始排班。手动结果保存为独立的 `LocalShiftOverride`，钉钉同步仍更新原始 `CalendarSnapshot.attendanceShifts`，最终展示统一使用：
+
+```text
+FinalSchedule = LocalShiftOverride ?? DingTalkSchedule
+```
+
+月历、今日页、班次详情、Widget、Agent、Siri 和通知都读取最终排班。手动日期带小型铅笔标识，班次详情可同时查看当前实际班次与钉钉原始班次。已有同班次模板时复用其时段、休息和工时；否则使用默认早班 07:00–15:00、中班 15:00–23:00、晚班 23:00–次日 07:00、休息。非休息班次可继续调整每个上下班卡段。
+
+### 每日排班通知
+
+“设置 → 主动通知”打开独立通知页面。首次开启请求系统权限，默认时间为 20:30，可自定义并立即重排。通知内容示例：
+
+```text
+每日排班提醒
+今天：早班 09:00-18:00
+明天：休息
+```
+
+没有数据时显示“暂无排班数据”；休息日显示“休息”；时段未同步时只显示班次名称。通知由 `UNUserNotificationCenter` 按未来 30 天逐日调度单次本地通知，每次同步、手动修改班次或修改时间都会替换待处理请求，避免重复注册。通知 `userInfo` 携带日期，点击后进入今日页对应日期。
 
 ## 打开与运行
 
@@ -162,7 +253,7 @@ xcodebuild -downloadPlatform iOS -architectureVariant arm64
    - `DingLi` 与 `DingLiWidget` 的 Bundle Identifier 和 Team
 5. 如需修改后台任务标识，同步更新 `SharedConfig.refreshTaskIdentifier` 和 `Config/DingLi-Info.plist`。
 6. 选择 `DingLi` Scheme 和已连接的 iPhone 运行。
-7. 先在 App 的「同步」页连接钉钉 CalDAV 或授权系统日历，再回到主屏幕添加「钉历 · 日程」小组件。
+7. 先在 App 的「设置」页连接钉钉 CalDAV 或授权系统日历，再回到主屏幕添加「钉历 · 日程」小组件。
 
 > 真机最能反映小组件、App Group 与后台刷新的真实行为。CalDAV 测试账号不随工程提供，连接测试需要你自己的钉钉专用凭据。
 
@@ -175,8 +266,13 @@ xcodebuild -downloadPlatform iOS -architectureVariant arm64
 - CalDAV 地址规范化、HTTPS 限制、`multistatus` XML 与 `calendar-multiget` 请求。
 - 钉钉排班列表与班次详情归一化、跨天夜班、多卡段、休息时段、排休和网关 JSON。
 - 排班截图文字解析：多行/单行日期、班次名、跨天夜班、午休、排休和自定义班次名。
+- Agent 只读工具：日期校验、隐私字段过滤、7 天顺序、下一个休息日、确定性周摘要、无结果提示和非法工具拒绝。
+- Agent 会话与配置：授权门禁、默认直连、按服务商保存 API Key、直连文本/图片/Tool Calling、多轮会话续链、代理模式密钥隔离、5 轮上限和网络故障隔离。
+- Siri 本地查询：今天/明天/指定日期排班、今天/指定日期日程、下一个休息日、本周排班，以及示例数据和未同步状态隔离。
+- 本次增量功能：本地日程创建/编辑/删除、四种手动班次覆盖、同步冲突隔离、恢复原始排班、跨天班次、Widget/Agent 最终排班、通知计划与开关/时间/跳转、Agent 确认后写入。
+- iOS 图片处理：大图缩放、JPEG 归一化、单张大小上限与非法图片拒绝。
 
-共 18 个核心测试。也可以在 Xcode 中按 `⌘U` 运行整个 `DingLiTests` Target。
+共 50 个跨平台 Swift 核心测试和 2 个 iOS 图片处理测试，共 52 个 XCTest；`AgentBackend` 另有 15 个 Node.js 代理测试，覆盖 5 类服务商、图片能力边界、会话过期、只读与确认型工具策略和密钥隔离，全部使用模拟上游，不消耗真实 API 额度。也可以在 Xcode 中按 `⌘U` 运行整个 `DingLiTests` Target。
 
 ## 工程结构
 
@@ -191,12 +287,20 @@ DingLi/
 │   ├── ICSParser.swift            iCalendar 解析
 │   ├── RecurrenceExpander.swift   RRULE 展开与改期覆盖
 │   ├── CalDAVSupport.swift        HTTP、WebDAV XML、请求模板
+│   ├── AgentCalendarTools.swift   只读查询与隐私最小化 DTO
+│   ├── CalendarVoiceQueryService.swift Siri 本地中文查询
+│   ├── LocalShiftOverride.swift   手动排班覆盖与最终排班解析
+│   ├── DailyShiftNotificationModels.swift 通知计划与状态管理
+│   ├── LocalEventStore.swift      本地日程校验与增删改
 │   └── DemoData.swift             动态示例日程
 ├── DingLi/
 │   ├── AppModel.swift             同步协调与界面状态
 │   ├── AppDelegate.swift          后台刷新注册
-│   ├── Views/                     今日、月历、同步设置、OCR 校对与班次编辑
+│   ├── Agent/                     Agent 模型、直连/代理客户端、Markdown、工具卡片与界面
+│   ├── Intents/                   Siri App Intents 与 App Shortcuts
+│   ├── Views/                     今日、月历、设置、OCR 校对与班次编辑
 │   └── Services/                  Keychain、EventKit、CalDAV、钉钉排班、Vision OCR
+├── AgentBackend/                  Node.js + TypeScript 多模型 Provider 代理
 ├── DingLiWidget/
 │   ├── CalendarTimelineProvider.swift
 │   ├── CalendarWidgetViews.swift
@@ -225,3 +329,14 @@ DingLi/
 - 图片 OCR 依赖截图清晰度和版式；识别不确定的日期或时段需要在保存前通过编辑表单手动修正。
 - 工程使用示例 Bundle ID 和开发团队占位，归档前必须替换为自己的签名配置。
 - Mac Catalyst 目标用于本地快速运行和无 Runtime 环境验证；发布 App Store 时仍应使用自己的开发团队和 iOS 签名配置。
+- 默认 API Key 直连不需要部署服务器；自建代理模式才需要配置 `AgentBackend`。两种连接模式可自由切换并分别保留配置。
+- Agent 仍为只读；它不能创建、修改、删除或同步日程、班次。本版本只完成主动提醒与后台任务的 Provider 架构预留，不包含通知调度或自主同步。
+- 直连模式目前支持 OpenAI 和 OpenAI 兼容 Chat Completions 格式；Anthropic 原始 Messages API 仅在代理模式提供。DeepSeek、通义千问和自定义兼容接口均可直连。
+- 代理模式中 Anthropic、DeepSeek 和 OpenAI 兼容服务商的上下文保存在代理内存中，有效期约 20 分钟；代理重启或上下文过期后需要开启新对话。
+- DeepSeek 官方文本模型不支持图片输入，选择 DeepSeek 时图片入口会禁用，直连和代理都会拒绝图片请求；需要视觉兼容端点时可改用“OpenAI 兼容接口”。
+- 图片理解取决于所选模型是否支持视觉输入；自定义兼容接口必须是 HTTPS 公网地址，不能指向 localhost 或内网。
+- Siri 快捷短语的发现和自然语言解析由系统控制，首次安装后可能需要等待 Shortcuts 索引；本工程已验证 App Intents 元数据导出和本地查询逻辑，但无法在命令行环境代替真机麦克风完成 Siri 语音识别测试。
+- iOS 17 的 `AppShortcutsProvider` 不支持把 `Date` 直接插入快捷短语，因此任意日期查询通过 Siri 日期追问或快捷指令 App 的日期参数完成。
+- 每日排班通知按未来 30 天逐日调度；若用户长期不打开 App 也不触发后台刷新，30 天后需要重新打开 App 才会继续补充后续日期。这是为了每天使用最新最终班次内容而避免使用静态循环通知。
+- 本地日程默认保存在钉历共享快照；如需进入系统日历，使用详情页的“添加到系统日历”，由 EventKit 权限控制写入。编辑或删除钉历本地日程不会反向修改已经复制到系统日历的事件。
+- Agent 的班次修改只生成覆盖建议，必须在 App 中点击确认后执行；它不会直接改写钉钉原始数据，也不能写入或删除日历事件。

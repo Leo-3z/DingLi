@@ -141,7 +141,7 @@ struct TodayView: View {
                 Image(systemName: "slider.horizontal.3")
             }
             .buttonStyle(IconActionButtonStyle())
-            .accessibilityLabel("同步与设置")
+            .accessibilityLabel("设置")
         }
     }
 

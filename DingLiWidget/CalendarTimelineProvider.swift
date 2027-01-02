@@ -82,14 +82,19 @@ struct CalendarTimelineProvider: TimelineProvider {
             completion(makeEntry(date: now, snapshot: DemoData.snapshot(now: now), isPlaceholder: true))
             return
         }
-        let snapshot = store.loadSnapshot()
+        let settings = store.loadSettings()
+        let snapshot = store.loadFinalSnapshot(
+            calendar: .dingLi(firstWeekday: settings.weekStartsOnMonday ? 2 : 1)
+        )
         completion(makeEntry(date: now, snapshot: snapshot, isPlaceholder: false))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<CalendarWidgetEntry>) -> Void) {
         let now = Date()
-        let snapshot = store.loadSnapshot()
         let settings = store.loadSettings()
+        let snapshot = store.loadFinalSnapshot(
+            calendar: .dingLi(firstWeekday: settings.weekStartsOnMonday ? 2 : 1)
+        )
         var dates: [Date] = [now]
         let horizon = now.addingTimeInterval(12 * 3_600)
 

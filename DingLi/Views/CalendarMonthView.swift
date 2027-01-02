@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CalendarMonthView: View {
     @EnvironmentObject private var model: AppModel
+    @State private var isAddingEvent = false
 
     private var calendar: Calendar {
         model.calendar
@@ -46,6 +47,13 @@ struct CalendarMonthView: View {
         .refreshable {
             await model.sync(force: true)
         }
+        .sheet(isPresented: $isAddingEvent) {
+            EventEditorView(
+                existingEvent: nil,
+                defaultDate: model.selectedDate
+            )
+            .environmentObject(model)
+        }
     }
 
     private var header: some View {
@@ -59,6 +67,14 @@ struct CalendarMonthView: View {
                     .foregroundStyle(AppTheme.textPrimary)
             }
             Spacer()
+            Button {
+                isAddingEvent = true
+            } label: {
+                Image(systemName: "plus")
+            }
+            .buttonStyle(IconActionButtonStyle())
+            .accessibilityLabel("添加日程")
+
             Button("今天") {
                 withAnimation(.snappy(duration: 0.25)) {
                     model.openToday()
@@ -114,7 +130,14 @@ struct CalendarMonthView: View {
                     today: model.today,
                     calendar: calendar,
                     dots: model.dots(on: day),
-                    shift: model.shift(on: day)
+                    shift: model.shift(on: day),
+                    isOverridden: model.hasShiftOverride(on: day),
+                    onSetPreset: { preset in
+                        model.applyShiftOverride(on: day, preset: preset)
+                    },
+                    onRestore: {
+                        model.restoreShiftOverride(on: day)
+                    }
                 ) {
                     model.selectedDate = day
                 }
@@ -154,6 +177,9 @@ private struct MonthDayCell: View {
     let calendar: Calendar
     let dots: [String]
     let shift: AttendanceShift?
+    let isOverridden: Bool
+    let onSetPreset: (ShiftPreset) -> Void
+    let onRestore: () -> Void
     let onTap: () -> Void
 
     private var isSelected: Bool {
@@ -183,6 +209,16 @@ private struct MonthDayCell: View {
                             Circle().stroke(AppTheme.primary.opacity(0.65), lineWidth: 1)
                         }
                     }
+                    .overlay(alignment: .topTrailing) {
+                        if isOverridden {
+                            Image(systemName: "pencil.circle.fill")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(AppTheme.gold)
+                                .background(Circle().fill(AppTheme.background))
+                                .offset(x: 5, y: -3)
+                                .accessibilityHidden(true)
+                        }
+                    }
 
                 Group {
                     if let shift {
@@ -207,6 +243,34 @@ private struct MonthDayCell: View {
             .opacity(isCurrentMonth ? 1 : 0.32)
         }
         .buttonStyle(.plain)
+        .contextMenu {
+            Button {
+                onSetPreset(.early)
+            } label: {
+                Label("改为早班", systemImage: "sunrise")
+            }
+            Button {
+                onSetPreset(.middle)
+            } label: {
+                Label("改为中班", systemImage: "sun.max")
+            }
+            Button {
+                onSetPreset(.late)
+            } label: {
+                Label("改为晚班", systemImage: "moon.stars")
+            }
+            Button {
+                onSetPreset(.rest)
+            } label: {
+                Label("改为休息", systemImage: "bed.double")
+            }
+            if isOverridden {
+                Divider()
+                Button(role: .destructive, action: onRestore) {
+                    Label("恢复原始排班", systemImage: "arrow.uturn.backward")
+                }
+            }
+        }
         .accessibilityLabel(accessibilityText)
     }
 

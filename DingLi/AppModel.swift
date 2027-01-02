@@ -21,23 +21,32 @@ final class AppModel: ObservableObject {
     @Published var isShowingShiftOCRImport = false
     @Published var selectedEvent: CalendarEvent?
     @Published var selectedShift: AttendanceShift?
+    @Published private(set) var shiftOverrides: [LocalShiftOverride]
+    @Published private(set) var notificationSettings: DailyShiftNotificationSettings
 
     private let sharedStore: SharedStore
     private let eventKitService: EventKitService
     private let calDAVService: CalDAVService
     private let shiftService: DingTalkShiftService
+    private let notificationCoordinator: ShiftNotificationCoordinator
 
     init(
         sharedStore: SharedStore = .shared,
         eventKitService: EventKitService? = nil,
         calDAVService: CalDAVService = CalDAVService(),
-        shiftService: DingTalkShiftService = DingTalkShiftService()
+        shiftService: DingTalkShiftService = DingTalkShiftService(),
+        notificationCoordinator: ShiftNotificationCoordinator = ShiftNotificationCoordinator(
+            center: UNShiftNotificationScheduler()
+        )
     ) {
         self.sharedStore = sharedStore
         let resolvedEventKitService = eventKitService ?? EventKitService()
         self.eventKitService = resolvedEventKitService
         self.calDAVService = calDAVService
         self.shiftService = shiftService
+        self.notificationCoordinator = notificationCoordinator
+        shiftOverrides = sharedStore.loadShiftOverrides()
+        notificationSettings = notificationCoordinator.settings()
 
         let savedSettings = sharedStore.loadSettings()
         settings = savedSettings
@@ -80,6 +89,8 @@ final class AppModel: ObservableObject {
         case .systemCalendar:
             let count = selectedCalendarIDs?.count ?? systemCalendars.count
             return count == 1 ? "系统日历 · 1 个日历" : "系统日历 · \(count) 个日历"
+        case .local:
+            return "钉历本地日程"
         }
     }
 
@@ -116,6 +127,8 @@ final class AppModel: ObservableObject {
             if KeychainStore.loadPassword(account: KeychainStore.calDAVPasswordAccount) != nil {
                 await sync(force: true)
             }
+        case .local:
+            await sync(force: true)
         }
     }
 
@@ -145,6 +158,9 @@ final class AppModel: ObservableObject {
             sharedStore.saveSettings(settings)
             lastError = nil
             await sync(force: true)
+
+        case .local:
+            return
 
         case .systemCalendar:
             if !eventKitService.hasReadAccess {
@@ -343,11 +359,161 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func shift(on date: Date) -> AttendanceShift? {
+    var finalScheduleSnapshot: CalendarSnapshot {
+        var resolved = snapshot
+        resolved.attendanceShifts = ShiftOverrideResolver.resolve(
+            rawShifts: snapshot.attendanceShifts,
+            overrides: shiftOverrides,
+            calendar: calendar
+        )
+        return resolved
+    }
+
+    func rawShift(on date: Date) -> AttendanceShift? {
         let targetCalendar = calendar
         return snapshot.attendanceShifts.first {
             targetCalendar.isSameDay($0.date, date)
         }
+    }
+
+    func shift(on date: Date) -> AttendanceShift? {
+        if let override = shiftOverride(on: date) {
+            return override.shift
+        }
+        return rawShift(on: date)
+    }
+
+    func shiftOverride(on date: Date) -> LocalShiftOverride? {
+        ShiftOverrideResolver.override(
+            on: date,
+            overrides: shiftOverrides,
+            calendar: calendar
+        )
+    }
+
+    func hasShiftOverride(on date: Date) -> Bool {
+        shiftOverride(on: date) != nil
+    }
+
+    @discardableResult
+    func applyShiftOverride(on date: Date, preset: ShiftPreset) -> String? {
+        let key = LocalShiftOverrideFactory.dateKey(date, calendar: calendar)
+        let override = LocalShiftOverrideFactory.make(
+            date: date,
+            preset: preset,
+            rawShifts: snapshot.attendanceShifts,
+            calendar: calendar
+        )
+        var updated = shiftOverrides.filter {
+            LocalShiftOverrideFactory.dateKey($0.date, calendar: calendar) != key
+        }
+        updated.append(override)
+        updated.sort { $0.date < $1.date }
+        shiftOverrides = updated
+        sharedStore.saveShiftOverrides(updated)
+        WidgetCenter.shared.reloadAllTimelines()
+        Task { await refreshShiftNotifications() }
+        return nil
+    }
+
+    @discardableResult
+    func restoreShiftOverride(on date: Date) -> String? {
+        guard shiftOverride(on: date) != nil else {
+            return "这一天没有手动修改"
+        }
+        let key = LocalShiftOverrideFactory.dateKey(date, calendar: calendar)
+        shiftOverrides.removeAll {
+            LocalShiftOverrideFactory.dateKey($0.date, calendar: calendar) == key
+        }
+        sharedStore.saveShiftOverrides(shiftOverrides)
+        WidgetCenter.shared.reloadAllTimelines()
+        Task { await refreshShiftNotifications() }
+        return nil
+    }
+
+    @discardableResult
+    func updateShiftOverrideSegments(
+        on date: Date,
+        segments: [AttendanceShiftSegment]
+    ) -> String? {
+        guard var override = shiftOverride(on: date),
+              !override.shift.isRestDay else {
+            return "休息日没有可调整的班次时段"
+        }
+        let shift = override.shift
+        let totalMinutes = segments.compactMap(\.durationMinutes).reduce(0, +)
+        let updatedShift = AttendanceShift(
+            id: shift.id,
+            date: shift.date,
+            name: shift.name,
+            shiftID: shift.shiftID,
+            segments: segments,
+            rests: shift.rests,
+            workMinutes: totalMinutes > 0 ? totalMinutes : shift.workMinutes,
+            isRestDay: false,
+            sourceLabel: "手动调整",
+            syncedAt: Date()
+        )
+        override = LocalShiftOverride(
+            id: override.id,
+            date: override.date,
+            shift: updatedShift,
+            createdAt: override.createdAt
+        )
+        let key = LocalShiftOverrideFactory.dateKey(date, calendar: calendar)
+        shiftOverrides = shiftOverrides.map {
+            LocalShiftOverrideFactory.dateKey($0.date, calendar: calendar) == key
+                ? override
+                : $0
+        }
+        sharedStore.saveShiftOverrides(shiftOverrides)
+        WidgetCenter.shared.reloadAllTimelines()
+        Task { await refreshShiftNotifications() }
+        return nil
+    }
+
+    func refreshShiftNotifications() async {
+        _ = await notificationCoordinator.refresh(
+            snapshot: finalScheduleSnapshot,
+            calendar: calendar
+        )
+    }
+
+    @discardableResult
+    func setDailyShiftNotifications(enabled: Bool) async -> String? {
+        let result = await notificationCoordinator.setEnabled(
+            enabled,
+            snapshot: finalScheduleSnapshot,
+            calendar: calendar
+        )
+        notificationSettings = notificationCoordinator.settings()
+        switch result {
+        case .success:
+            return nil
+        case .permissionDenied:
+            return "通知权限未开启，请前往系统设置允许钉历发送通知"
+        case .failed:
+            return "无法更新本地通知，请稍后重试"
+        }
+    }
+
+    @discardableResult
+    func updateDailyShiftNotificationTime(hour: Int, minute: Int) async -> String? {
+        let result = await notificationCoordinator.updateTime(
+            hour: hour,
+            minute: minute,
+            snapshot: finalScheduleSnapshot,
+            calendar: calendar
+        )
+        notificationSettings = notificationCoordinator.settings()
+        return result == .success ? nil : "无法更新通知时间"
+    }
+
+    func openDate(_ date: Date) {
+        let day = calendar.startOfDay(for: date)
+        selectedDate = day
+        displayedMonth = day
+        refreshToday()
     }
 
     func savedAttendanceAccessToken() -> String {
@@ -515,6 +681,47 @@ final class AppModel: ObservableObject {
         actionMessage = "已保存 \(shifts.count) 天班次，并更新日历与小组件"
     }
 
+    @discardableResult
+    func saveLocalEvent(_ event: CalendarEvent) async -> String? {
+        let normalized: CalendarEvent
+        switch LocalEventStore.normalize(event, calendar: calendar) {
+        case let .success(value):
+            normalized = value
+        case .failure(.missingTitle):
+            return "请填写日程标题"
+        case .failure(.invalidRange):
+            return "结束时间必须晚于开始时间"
+        }
+        if let reminder = normalized.reminderMinutesBefore, reminder >= 0 {
+            guard await EventReminderScheduler.requestAuthorizationIfNeeded() else {
+                return "通知权限未开启，无法为这个日程设置提醒"
+            }
+        }
+
+        snapshot = LocalEventStore.upsert(normalized, in: snapshot)
+        sharedStore.saveSnapshot(snapshot)
+        WidgetCenter.shared.reloadAllTimelines()
+
+        do {
+            try await EventReminderScheduler.schedule(for: normalized, calendar: calendar)
+        } catch {
+            return "日程已保存，但提醒安排失败"
+        }
+        return nil
+    }
+
+    func deleteLocalEvent(_ event: CalendarEvent) {
+        guard event.source == .local else {
+            return
+        }
+        snapshot = LocalEventStore.delete(eventID: event.id, from: snapshot)
+        sharedStore.saveSnapshot(snapshot)
+        WidgetCenter.shared.reloadAllTimelines()
+        Task {
+            await EventReminderScheduler.cancel(eventID: event.id)
+        }
+    }
+
     func addToSystemCalendar(_ event: CalendarEvent) async {
         do {
             _ = try await eventKitService.addToSystemCalendar(event)
@@ -599,6 +806,8 @@ final class AppModel: ObservableObject {
                     connectedCalendarCount: result.calendarCount,
                     lastError: nil
                 )
+            case .local:
+                nextSnapshot = DemoData.snapshot(now: now)
             }
 
             var attendanceError: String?
@@ -635,11 +844,17 @@ final class AppModel: ObservableObject {
             } else if settings.source != .demo {
                 nextSnapshot.attendanceShifts = []
             }
+            let localEvents = snapshot.events.filter { $0.source == .local }
+            if !localEvents.isEmpty {
+                nextSnapshot.events.append(contentsOf: localEvents)
+                nextSnapshot.events.sort { $0.start < $1.start }
+            }
             nextSnapshot.lastError = attendanceError
             snapshot = nextSnapshot
             lastError = attendanceError
             sharedStore.saveSnapshot(nextSnapshot)
             WidgetCenter.shared.reloadAllTimelines()
+            await refreshShiftNotifications()
             if settings.source != .demo || settings.attendance.isEnabled {
                 BackgroundRefreshScheduler.schedule()
             }
