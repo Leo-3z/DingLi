@@ -72,6 +72,10 @@ struct AgentToolActivity: Equatable, Sendable {
             return "建议修改班次"
         case .proposeShiftRestore:
             return "建议恢复排班"
+        case .queryProactiveSettings:
+            return "查看主动服务设置"
+        case .proposeProactiveSettings:
+            return "建议调整主动服务"
         case nil:
             return "调用工具"
         }
@@ -121,6 +125,25 @@ struct AgentShiftProposal: Identifiable, Equatable, Sendable {
         case .restore:
             return "\(dateText)：\(currentShiftText) → \(originalShiftText)"
         }
+    }
+}
+
+struct AgentProactiveSettingsProposal: Identifiable, Equatable, Sendable {
+    let id: UUID
+    let changes: [ProactiveNaturalLanguageSettings.Change]
+    let summaries: [String]
+
+    init(
+        id: UUID = UUID(),
+        changes: [ProactiveNaturalLanguageSettings.Change]
+    ) {
+        self.id = id
+        self.changes = changes
+        var preview = ProactiveSettings.default
+        self.summaries = ProactiveNaturalLanguageSettings.apply(
+            changes,
+            to: &preview
+        )
     }
 }
 

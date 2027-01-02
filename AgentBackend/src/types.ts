@@ -15,7 +15,9 @@ export const AGENT_TOOL_NAMES = [
   "query_next_rest_day",
   "generate_weekly_summary",
   "propose_shift_change",
-  "propose_shift_restore"
+  "propose_shift_restore",
+  "query_proactive_settings",
+  "propose_proactive_settings"
 ] as const;
 
 export type AgentToolName = (typeof AGENT_TOOL_NAMES)[number];

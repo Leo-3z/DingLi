@@ -2,24 +2,26 @@
 
 一个原生 SwiftUI 日历与 WidgetKit 桌面小组件 App，面向想要在 iPhone 主屏幕直接查看钉钉日程的用户。最低系统为 iOS 17。
 
-![钉历今天、月历、Agent、设置与主动通知完整功能预览](preview.png)
+![钉历今天、月历、Agent、主动服务、设置与主动通知完整功能预览](preview.png)
 
 ## 产品功能展示
 
 <p align="center">
-  <img src="docs/images/today.png" width="220" alt="今日时间线与班次" />
-  <img src="docs/images/month.png" width="220" alt="月历与彩色班次" />
-  <img src="docs/images/agent-chat.png" width="220" alt="Agent 工具卡片与 Markdown" />
+  <img src="docs/images/today.png" width="200" alt="今日时间线与班次" />
+  <img src="docs/images/month.png" width="200" alt="月历与彩色班次" />
+  <img src="docs/images/agent-chat.png" width="200" alt="Agent 工具卡片与 Markdown" />
+  <img src="docs/images/agent-welcome.png" width="200" alt="Agent 欢迎页与快捷问题" />
 </p>
 
 <p align="center">
-  <img src="docs/images/agent-welcome.png" width="220" alt="Agent 欢迎页与快捷问题" />
-  <img src="docs/images/settings.png" width="220" alt="设置与同步中心" />
-  <img src="docs/images/notifications.png" width="220" alt="主动排班通知设置" />
+  <img src="docs/images/proactive-settings.png" width="200" alt="主动 Agent 服务设置、提醒时间与任务管理" />
+  <img src="docs/images/proactive-agent.png" width="200" alt="通过自然语言调整主动服务并确认保存" />
+  <img src="docs/images/settings.png" width="200" alt="设置与同步中心" />
+  <img src="docs/images/notifications.png" width="200" alt="主动排班通知设置" />
 </p>
 
 <p align="center">
-  今天 · 月历 · Agent 工具卡片 · Agent 欢迎页 · 设置 · 主动通知
+  今天 · 月历 · Agent 工具卡片 · Agent 欢迎页 · 主动服务设置 · Agent 主动设置确认 · 设置 · 主动通知
 </p>
 
 ## 已实现
@@ -48,6 +50,7 @@
 - 本地日程：月历可新建、查看、编辑和删除钉历本地日程，支持全天、地点、备注、提醒预设与自定义提前时间。
 - 本地排班覆盖：月历长按日期可快速改为早班、中班、晚班或休息，独立 `LocalShiftOverride` 不改动钉钉原始数据，并支持恢复、查看原始排班和调整具体时段。
 - 主动通知：设置中可开启每日排班提醒、自定义时间，默认 20:30；通知内容同时显示最终排班的当日和次日信息，点击可进入对应日期。
+- 主动 Agent：统一管理每日摘要、上班前提醒、日程临近、排班变化、日程冲突、每周总结和反馈降噪；固定规则完全在本地运行，自然语言设置需用户确认。
 - 深链：点击小组件中的具体日程可打开 App 并定位到该日程。
 - 后台刷新：`BGAppRefreshTask` 定期拉取，主应用回到前台时也会做节流同步。
 - 安全：钉钉 CalDAV 专用密码只存 Keychain；小组件只读取 App Group 里的只读日程快照。
@@ -239,6 +242,22 @@ FinalSchedule = LocalShiftOverride ?? DingTalkSchedule
 
 没有数据时显示“暂无排班数据”；休息日显示“休息”；时段未同步时只显示班次名称。通知由 `UNUserNotificationCenter` 按未来 30 天逐日调度单次本地通知，每次同步、手动修改班次或修改时间都会替换待处理请求，避免重复注册。通知 `userInfo` 携带日期，点击后进入今日页对应日期。
 
+### 主动 Agent 架构
+
+“设置 → 主动服务”提供统一主动设置和任务管理：
+
+- `ProactiveSettings` / `UserDefaultsProactiveSettingsStore`：保存开关、每日摘要时间、上班前分钟数、各任务开关、周总结时间、休息日静音和反馈分数。
+- `ProactiveTaskManager`：把设置映射为可查看、暂停、恢复、删除和重置的主动任务。
+- `ScheduleMonitor`：比较同步前后的钉钉原始排班，识别新增、删除、班次变化、时间变化、工作/休息切换，并标记被 `LocalShiftOverride` 覆盖的变化。
+- `CalendarMonitor`：识别定时日程与最终排班卡段重叠，支持跨天班次。
+- `ProactiveInsightEngine`：本地确定性分析，包括上下班时间差、次日休息、连续工作、日程过满、临近日程、冲突、下周预览和反馈降噪。
+- `ProactiveNotificationPlanner` / `ProactiveAgentCoordinator`：统一生成和去重本地通知；关闭主动服务时立即清除主动待处理请求。
+- `UNProactiveNotificationScheduler`：使用 `UNUserNotificationCenter` 调度未来 30 天内的摘要、周总结、上班前和日程提醒，变化/冲突等即时洞察使用一次性通知。
+
+Agent 新增 `query_proactive_settings` 与 `propose_proactive_settings` 工具。自然语言调整提醒时间、上班前分钟数、排班变化、冲突、周总结或休息日提醒时，只会生成确认提案；确认后才写入本地主动设置。通知上的“有帮助 / 不需要”反馈会保存在本地，低价值提醒连续被否定后自动降频，高优先级冲突与排班变化不受降噪影响。
+
+以下能力完全在 iPhone 本地完成：固定时间通知、班次/日程变化检测、冲突和连续工作分析、每日/每周通知、去重、反馈学习、排班覆盖优先级和本地反馈操作。自然语言理解和设置提案需要现有的 AI Provider；没有网络或 AI API 不可用时，本地通知和本地分析仍正常工作。
+
 ## 打开与运行
 
 ### 没有 iOS 模拟器 Runtime 或真机时
@@ -298,9 +317,10 @@ xcodebuild -downloadPlatform iOS -architectureVariant arm64
 - Agent 会话与配置：授权门禁、默认直连、按服务商保存 API Key、直连文本/图片/Tool Calling、多轮会话续链、代理模式密钥隔离、5 轮上限和网络故障隔离。
 - Siri 本地查询：今天/明天/指定日期排班、今天/指定日期日程、下一个休息日、本周排班，以及示例数据和未同步状态隔离。
 - 本次增量功能：本地日程创建/编辑/删除、四种手动班次覆盖、同步冲突隔离、恢复原始排班、跨天班次、Widget/Agent 最终排班、通知计划与开关/时间/跳转、Agent 确认后写入。
+- 主动 Agent：自然语言设置解析、任务启停/删除、排班变化检测、手动覆盖隔离、日程冲突、跨天班次、每日摘要时间差、通知去重、主动服务关闭清理和反馈降噪。
 - iOS 图片处理：大图缩放、JPEG 归一化、单张大小上限与非法图片拒绝。
 
-共 50 个跨平台 Swift 核心测试和 2 个 iOS 图片处理测试，共 52 个 XCTest；`AgentBackend` 另有 15 个 Node.js 代理测试，覆盖 5 类服务商、图片能力边界、会话过期、只读与确认型工具策略和密钥隔离，全部使用模拟上游，不消耗真实 API 额度。也可以在 Xcode 中按 `⌘U` 运行整个 `DingLiTests` Target。
+共 58 个跨平台 Swift 核心测试和 2 个 iOS 图片处理测试，共 60 个 XCTest；`AgentBackend` 另有 15 个 Node.js 代理测试，覆盖 5 类服务商、图片能力边界、会话过期、只读/查询/确认型工具策略和密钥隔离，全部使用模拟上游，不消耗真实 API 额度。也可以在 Xcode 中按 `⌘U` 运行整个 `DingLiTests` Target。
 
 ## 工程结构
 
@@ -358,7 +378,7 @@ DingLi/
 - 工程使用示例 Bundle ID 和开发团队占位，归档前必须替换为自己的签名配置。
 - Mac Catalyst 目标用于本地快速运行和无 Runtime 环境验证；发布 App Store 时仍应使用自己的开发团队和 iOS 签名配置。
 - 默认 API Key 直连不需要部署服务器；自建代理模式才需要配置 `AgentBackend`。两种连接模式可自由切换并分别保留配置。
-- Agent 仍为只读；它不能创建、修改、删除或同步日程、班次。本版本只完成主动提醒与后台任务的 Provider 架构预留，不包含通知调度或自主同步。
+- Agent 的普通查询保持只读；班次修改和主动服务设置通过“提案 + 用户确认”执行，不能直接改写钉钉原始排班、创建或删除日历事件，也不能自行触发钉钉同步。
 - 直连模式目前支持 OpenAI 和 OpenAI 兼容 Chat Completions 格式；Anthropic 原始 Messages API 仅在代理模式提供。DeepSeek、通义千问和自定义兼容接口均可直连。
 - 代理模式中 Anthropic、DeepSeek 和 OpenAI 兼容服务商的上下文保存在代理内存中，有效期约 20 分钟；代理重启或上下文过期后需要开启新对话。
 - DeepSeek 官方文本模型不支持图片输入，选择 DeepSeek 时图片入口会禁用，直连和代理都会拒绝图片请求；需要视觉兼容端点时可改用“OpenAI 兼容接口”。
@@ -368,3 +388,5 @@ DingLi/
 - 每日排班通知按未来 30 天逐日调度；若用户长期不打开 App 也不触发后台刷新，30 天后需要重新打开 App 才会继续补充后续日期。这是为了每天使用最新最终班次内容而避免使用静态循环通知。
 - 本地日程默认保存在钉历共享快照；如需进入系统日历，使用详情页的“添加到系统日历”，由 EventKit 权限控制写入。编辑或删除钉历本地日程不会反向修改已经复制到系统日历的事件。
 - Agent 的班次修改只生成覆盖建议，必须在 App 中点击确认后执行；它不会直接改写钉钉原始数据，也不能写入或删除日历事件。
+- 主动 Agent 的规则分析、变化检测、冲突检测、摘要和本地通知不需要服务器。自然语言设置和可能的未来云端深度分析仍需现有 AI Provider；无网络时不会生成新的自然语言设置提案，但既定本地提醒继续生效。
+- iOS 精确后台执行时间由系统决定。主动 Agent 不依赖 `BGTaskScheduler` 准时唤醒，固定时间提醒由 `UNUserNotificationCenter` 调度；真实钉钉排班变化要等 App 同步或系统执行允许的后台刷新后才能检测。

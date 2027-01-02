@@ -23,12 +23,16 @@ final class AppModel: ObservableObject {
     @Published var selectedShift: AttendanceShift?
     @Published private(set) var shiftOverrides: [LocalShiftOverride]
     @Published private(set) var notificationSettings: DailyShiftNotificationSettings
+    @Published private(set) var proactiveSettings: ProactiveSettings
 
     private let sharedStore: SharedStore
     private let eventKitService: EventKitService
     private let calDAVService: CalDAVService
     private let shiftService: DingTalkShiftService
     private let notificationCoordinator: ShiftNotificationCoordinator
+    private let proactiveSettingsStore: ProactiveSettingsStoring
+    private let proactiveCoordinator: ProactiveAgentCoordinator
+    private var pendingScheduleChanges: [ScheduleChange] = []
 
     init(
         sharedStore: SharedStore = .shared,
@@ -37,6 +41,10 @@ final class AppModel: ObservableObject {
         shiftService: DingTalkShiftService = DingTalkShiftService(),
         notificationCoordinator: ShiftNotificationCoordinator = ShiftNotificationCoordinator(
             center: UNShiftNotificationScheduler()
+        ),
+        proactiveSettingsStore: ProactiveSettingsStoring = UserDefaultsProactiveSettingsStore(),
+        proactiveCoordinator: ProactiveAgentCoordinator = ProactiveAgentCoordinator(
+            center: UNProactiveNotificationScheduler()
         )
     ) {
         self.sharedStore = sharedStore
@@ -45,8 +53,11 @@ final class AppModel: ObservableObject {
         self.calDAVService = calDAVService
         self.shiftService = shiftService
         self.notificationCoordinator = notificationCoordinator
+        self.proactiveSettingsStore = proactiveSettingsStore
+        self.proactiveCoordinator = proactiveCoordinator
         shiftOverrides = sharedStore.loadShiftOverrides()
         notificationSettings = notificationCoordinator.settings()
+        proactiveSettings = proactiveSettingsStore.load()
 
         let savedSettings = sharedStore.loadSettings()
         settings = savedSettings
@@ -113,6 +124,7 @@ final class AppModel: ObservableObject {
 
         if snapshot.source == settings.source,
            Date().timeIntervalSince(snapshot.generatedAt) < 300 {
+            await refreshShiftNotifications()
             return
         }
 
@@ -130,6 +142,7 @@ final class AppModel: ObservableObject {
         case .local:
             await sync(force: true)
         }
+        await refreshShiftNotifications()
     }
 
     func sync(force: Bool = false) async {
@@ -473,10 +486,83 @@ final class AppModel: ObservableObject {
     }
 
     func refreshShiftNotifications() async {
-        _ = await notificationCoordinator.refresh(
+        await proactiveCoordinator.refresh(
+            settings: proactiveSettings,
             snapshot: finalScheduleSnapshot,
+            changes: pendingScheduleChanges,
             calendar: calendar
         )
+        pendingScheduleChanges = []
+    }
+
+    @discardableResult
+    func setProactiveEnabled(_ enabled: Bool) async -> String? {
+        if enabled, !proactiveSettings.isEnabled {
+            let granted = await proactiveCoordinator.requestEnable()
+            guard granted else {
+                return "通知权限未开启，请前往系统设置允许钉历发送通知"
+            }
+        }
+        proactiveSettings.isEnabled = enabled
+        proactiveSettingsStore.save(proactiveSettings)
+        await refreshShiftNotifications()
+        return nil
+    }
+
+    @discardableResult
+    func updateProactiveSettings(
+        _ update: (inout ProactiveSettings) -> Void
+    ) async -> String? {
+        var next = proactiveSettings
+        let wasEnabled = next.isEnabled
+        update(&next)
+        if next.isEnabled && !wasEnabled {
+            let granted = await proactiveCoordinator.requestEnable()
+            guard granted else {
+                return "通知权限未开启，请前往系统设置允许钉历发送通知"
+            }
+        }
+        proactiveSettings = next
+        proactiveSettingsStore.save(next)
+        await refreshShiftNotifications()
+        return nil
+    }
+
+    func applyProactiveChanges(
+        _ changes: [ProactiveNaturalLanguageSettings.Change]
+    ) async -> (summary: [String], error: String?) {
+        var next = proactiveSettings
+        let summaries = ProactiveNaturalLanguageSettings.apply(changes, to: &next)
+        guard !summaries.isEmpty else {
+            return ([], "没有识别到可执行的主动服务设置")
+        }
+        if next.isEnabled && !proactiveSettings.isEnabled {
+            let granted = await proactiveCoordinator.requestEnable()
+            guard granted else {
+                return ([], "通知权限未开启，请前往系统设置允许钉历发送通知")
+            }
+        }
+        proactiveSettings = next
+        proactiveSettingsStore.save(next)
+        await refreshShiftNotifications()
+        return (summaries, nil)
+    }
+
+    func recordProactiveFeedback(category: String, helpful: Bool) {
+        guard let kind = ProactiveRuleKind(rawValue: category) else {
+            return
+        }
+        let current = proactiveSettings.feedbackScores[kind.rawValue] ?? 0
+        proactiveSettings.feedbackScores[kind.rawValue] = min(
+            5,
+            max(-5, current + (helpful ? 1 : -1))
+        )
+        proactiveSettingsStore.save(proactiveSettings)
+        Task { await refreshShiftNotifications() }
+    }
+
+    func proactiveSettingsSummary() -> String {
+        ProactiveNaturalLanguageSettings.summary(of: proactiveSettings)
     }
 
     @discardableResult
@@ -702,12 +788,14 @@ final class AppModel: ObservableObject {
         sharedStore.saveSnapshot(snapshot)
         WidgetCenter.shared.reloadAllTimelines()
 
+        var reminderError: String?
         do {
             try await EventReminderScheduler.schedule(for: normalized, calendar: calendar)
         } catch {
-            return "日程已保存，但提醒安排失败"
+            reminderError = "日程已保存，但提醒安排失败"
         }
-        return nil
+        await refreshShiftNotifications()
+        return reminderError
     }
 
     func deleteLocalEvent(_ event: CalendarEvent) {
@@ -719,6 +807,7 @@ final class AppModel: ObservableObject {
         WidgetCenter.shared.reloadAllTimelines()
         Task {
             await EventReminderScheduler.cancel(eventID: event.id)
+            await refreshShiftNotifications()
         }
     }
 
@@ -752,6 +841,7 @@ final class AppModel: ObservableObject {
     private func performSync() async {
         refreshToday()
         let now = Date()
+        let previousRawShifts = snapshot.attendanceShifts
         let rangeStart = calendar.date(byAdding: .day, value: -14, to: calendar.startOfDay(for: now)) ?? now
         let rangeEnd = calendar.date(byAdding: .day, value: 120, to: calendar.startOfDay(for: now)) ?? now
 
@@ -848,6 +938,16 @@ final class AppModel: ObservableObject {
             if !localEvents.isEmpty {
                 nextSnapshot.events.append(contentsOf: localEvents)
                 nextSnapshot.events.sort { $0.start < $1.start }
+            }
+            if nextSnapshot.source != .demo {
+                pendingScheduleChanges = ScheduleMonitor.compare(
+                    previous: previousRawShifts,
+                    current: nextSnapshot.attendanceShifts,
+                    overrides: shiftOverrides,
+                    calendar: calendar
+                )
+            } else {
+                pendingScheduleChanges = []
             }
             nextSnapshot.lastError = attendanceError
             snapshot = nextSnapshot

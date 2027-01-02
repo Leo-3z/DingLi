@@ -78,6 +78,12 @@ struct AgentView: View {
                 },
                 rawShiftProvider: { date in
                     model.rawShift(on: date)
+                },
+                proactiveSettingsSummary: {
+                    model.proactiveSettingsSummary()
+                },
+                applyProactiveChanges: { changes in
+                    await model.applyProactiveChanges(changes)
                 }
             )
         )
@@ -108,6 +114,12 @@ struct AgentView: View {
             VStack(spacing: 0) {
                 if let proposal = viewModel.pendingShiftProposal {
                     proposalConfirmationCard(proposal)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(AppTheme.background)
+                }
+                if let proposal = viewModel.pendingProactiveProposal {
+                    proactiveProposalCard(proposal)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
                         .background(AppTheme.background)
@@ -601,6 +613,59 @@ struct AgentView: View {
         .overlay {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .stroke(AppTheme.gold.opacity(0.35), lineWidth: 0.8)
+        }
+    }
+
+    private func proactiveProposalCard(
+        _ proposal: AgentProactiveSettingsProposal
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "bell.badge")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(AppTheme.primary)
+                    .frame(width: 28, height: 28)
+                    .background(AppTheme.primary.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("确认调整主动服务")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(AppTheme.textPrimary)
+                    Text(proposal.summaries.joined(separator: "；"))
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(AppTheme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 9) {
+                Button("取消") {
+                    viewModel.cancelPendingProactiveProposal()
+                }
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(AppTheme.textSecondary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 38)
+                .background(AppTheme.fill.opacity(0.6))
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+
+                Button("确认并保存") {
+                    Task { await viewModel.confirmPendingProactiveProposal() }
+                }
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 38)
+                .background(AppTheme.primary)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            }
+        }
+        .padding(13)
+        .background(AppTheme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(AppTheme.primary.opacity(0.3), lineWidth: 0.8)
         }
     }
 

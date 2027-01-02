@@ -15,6 +15,7 @@ final class AgentViewModel: ObservableObject {
     @Published private(set) var providerBaseURL: String
     @Published private(set) var hasProviderAPIKey: Bool
     @Published private(set) var pendingShiftProposal: AgentShiftProposal?
+    @Published private(set) var pendingProactiveProposal: AgentProactiveSettingsProposal?
 
     private(set) var conversationResponseID: String?
 
@@ -27,6 +28,8 @@ final class AgentViewModel: ObservableObject {
     private let restoreShiftOverride: (Date) -> String?
     private let hasShiftOverride: (Date) -> Bool
     private let rawShiftProvider: (Date) -> AttendanceShift?
+    private let proactiveSettingsSummary: () -> String
+    private let applyProactiveChanges: ([ProactiveNaturalLanguageSettings.Change]) async -> (summary: [String], error: String?)
     private let maxToolRounds: Int
     private let maxTotalToolCalls: Int
     private let maxCallsPerResponse: Int
@@ -54,6 +57,10 @@ final class AgentViewModel: ObservableObject {
         },
         hasShiftOverride: @escaping (Date) -> Bool = { _ in false },
         rawShiftProvider: @escaping (Date) -> AttendanceShift? = { _ in nil },
+        proactiveSettingsSummary: @escaping () -> String = { "主动服务未配置" },
+        applyProactiveChanges: @escaping ([ProactiveNaturalLanguageSettings.Change]) async -> (summary: [String], error: String?) = { _ in
+            ([], "当前环境不支持修改主动服务")
+        },
         maxToolRounds: Int = 5,
         maxTotalToolCalls: Int = 10,
         maxCallsPerResponse: Int = 5
@@ -67,6 +74,8 @@ final class AgentViewModel: ObservableObject {
         self.restoreShiftOverride = restoreShiftOverride
         self.hasShiftOverride = hasShiftOverride
         self.rawShiftProvider = rawShiftProvider
+        self.proactiveSettingsSummary = proactiveSettingsSummary
+        self.applyProactiveChanges = applyProactiveChanges
         self.maxToolRounds = max(1, maxToolRounds)
         self.maxTotalToolCalls = max(1, maxTotalToolCalls)
         self.maxCallsPerResponse = max(1, maxCallsPerResponse)
@@ -255,6 +264,7 @@ final class AgentViewModel: ObservableObject {
         conversationResponseID = nil
         activeSender = nil
         pendingShiftProposal = nil
+        pendingProactiveProposal = nil
         errorMessage = nil
     }
 
@@ -291,6 +301,27 @@ final class AgentViewModel: ObservableObject {
         }
     }
 
+    func confirmPendingProactiveProposal() async {
+        guard let proposal = pendingProactiveProposal else {
+            return
+        }
+        let result = await applyProactiveChanges(proposal.changes)
+        pendingProactiveProposal = nil
+        conversationResponseID = nil
+        activeSender = nil
+        if let error = result.error {
+            errorMessage = error
+            messages.append(AgentChatMessage(role: .assistant, text: error, isError: true))
+        } else {
+            messages.append(
+                AgentChatMessage(
+                    role: .assistant,
+                    text: "已确认并保存：\(result.summary.joined(separator: "；"))。"
+                )
+            )
+        }
+    }
+
     func cancelPendingShiftProposal() {
         guard pendingShiftProposal != nil else {
             return
@@ -298,6 +329,14 @@ final class AgentViewModel: ObservableObject {
         pendingShiftProposal = nil
         messages.append(
             AgentChatMessage(role: .assistant, text: "已取消，本次没有修改排班。")
+        )
+    }
+
+    func cancelPendingProactiveProposal() {
+        guard pendingProactiveProposal != nil else { return }
+        pendingProactiveProposal = nil
+        messages.append(
+            AgentChatMessage(role: .assistant, text: "已取消，本次没有修改主动服务设置。")
         )
     }
 
@@ -320,6 +359,7 @@ final class AgentViewModel: ObservableObject {
             return
         }
         pendingShiftProposal = nil
+        pendingProactiveProposal = nil
         if !images.isEmpty && !configuration.provider.supportsImages {
             errorMessage = "\(configuration.provider.title) 当前服务不支持图片输入"
             return
@@ -421,7 +461,9 @@ final class AgentViewModel: ObservableObject {
                         )
                     )
                     let execution: (output: String, failed: Bool)
-                    if let proposalExecution = executeProposal(call, using: tools) {
+                    if let proactiveExecution = executeProactiveTool(call) {
+                        execution = proactiveExecution
+                    } else if let proposalExecution = executeProposal(call, using: tools) {
                         execution = proposalExecution
                     } else {
                         execution = execute(call, using: tools)
@@ -579,6 +621,51 @@ final class AgentViewModel: ObservableObject {
         )
     }
 
+    private func executeProactiveTool(
+        _ call: AgentToolCall
+    ) -> (output: String, failed: Bool)? {
+        guard let tool = AgentToolName(rawValue: call.name) else {
+            return nil
+        }
+        if tool == .queryProactiveSettings {
+            return (
+                proposalOutput([
+                    "summary": proactiveSettingsSummary(),
+                    "message": "以上是当前主动服务设置。"
+                ]),
+                false
+            )
+        }
+        guard tool == .proposeProactiveSettings else {
+            return nil
+        }
+        guard let data = call.arguments.data(using: .utf8),
+              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let rawChanges = object["changes"] as? [[String: Any]] else {
+            return (errorOutput("主动服务参数无效"), true)
+        }
+        let changes = rawChanges.compactMap { item -> ProactiveNaturalLanguageSettings.Change? in
+            guard let key = item["key"] as? String,
+                  let value = item["value"] as? String else {
+                return nil
+            }
+            return .init(key: key, value: value)
+        }
+        guard !changes.isEmpty else {
+            return (errorOutput("没有可执行的设置变更"), true)
+        }
+        let proposal = AgentProactiveSettingsProposal(changes: changes)
+        pendingProactiveProposal = proposal
+        return (
+            proposalOutput([
+                "status": "confirmation_required",
+                "message": "请在钉历中确认主动服务设置变更，尚未保存。",
+                "changes": proposal.summaries
+            ]),
+            false
+        )
+    }
+
     private func parseAgentDate(_ value: String) -> Date? {
         let calendar = calendarProvider()
         let parts = value.split(separator: "-").compactMap { Int($0) }
@@ -632,7 +719,8 @@ final class AgentViewModel: ObservableObject {
         case .generateWeeklySummary:
             return (try? decoder.decode(AgentWeeklySummaryResult.self, from: data))
                 .map(AgentToolCard.summary)
-        case .proposeShiftChange, .proposeShiftRestore:
+        case .proposeShiftChange, .proposeShiftRestore,
+             .queryProactiveSettings, .proposeProactiveSettings:
             return nil
         }
     }

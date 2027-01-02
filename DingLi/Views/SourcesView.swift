@@ -42,7 +42,7 @@ struct SourcesView: View {
             model.refreshSystemCalendars()
         }
         .sheet(isPresented: $isShowingNotifications) {
-            NotificationSettingsView()
+            ProactiveSettingsView()
                 .environmentObject(model)
         }
     }
@@ -644,9 +644,9 @@ struct SourcesView: View {
     private var notificationSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(
-                title: "主动通知",
-                detail: model.notificationSettings.isEnabled
-                    ? formattedNotificationTime
+                title: "主动服务",
+                detail: model.proactiveSettings.isEnabled
+                    ? "已开启 · \(formattedNotificationTime)"
                     : "未开启"
             )
             Button {
@@ -663,10 +663,10 @@ struct SourcesView: View {
                     .frame(width: 40, height: 40)
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("每日排班提醒")
+                        Text("主动 Agent 与提醒")
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(AppTheme.textPrimary)
-                        Text("显示当日和次日最终班次")
+                        Text("每日摘要、上班前提醒、变化检测与周总结")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(AppTheme.textSecondary)
                     }
@@ -686,8 +686,8 @@ struct SourcesView: View {
     private var formattedNotificationTime: String {
         String(
             format: "%02d:%02d",
-            model.notificationSettings.hour,
-            model.notificationSettings.minute
+            model.proactiveSettings.dailyBriefingHour,
+            model.proactiveSettings.dailyBriefingMinute
         )
     }
 

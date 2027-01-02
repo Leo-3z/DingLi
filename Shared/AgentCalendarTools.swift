@@ -8,6 +8,8 @@ enum AgentToolName: String, Codable, CaseIterable, Sendable {
     case generateWeeklySummary = "generate_weekly_summary"
     case proposeShiftChange = "propose_shift_change"
     case proposeShiftRestore = "propose_shift_restore"
+    case queryProactiveSettings = "query_proactive_settings"
+    case proposeProactiveSettings = "propose_proactive_settings"
 }
 
 enum AgentCalendarToolError: LocalizedError {
@@ -142,7 +144,8 @@ struct AgentCalendarTools: Sendable {
         case .generateWeeklySummary:
             let start = try parseDate(arguments["start_date"] ?? dateString(today))
             return try encode(generateWeeklySummary(startDate: start))
-        case .proposeShiftChange, .proposeShiftRestore:
+        case .proposeShiftChange, .proposeShiftRestore,
+             .queryProactiveSettings, .proposeProactiveSettings:
             throw AgentCalendarToolError.proposalRequiresConfirmation
         }
     }

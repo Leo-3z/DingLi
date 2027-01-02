@@ -40,6 +40,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         didReceive response: UNNotificationResponse
     ) async {
         let userInfo = response.notification.request.content.userInfo
+        if response.actionIdentifier == UNProactiveNotificationScheduler.helpfulAction ||
+            response.actionIdentifier == UNProactiveNotificationScheduler.notHelpfulAction,
+           let category = userInfo[UNProactiveNotificationScheduler.categoryKey] as? String {
+            let helpful = response.actionIdentifier == UNProactiveNotificationScheduler.helpfulAction
+            await MainActor.run {
+                self.model?.recordProactiveFeedback(
+                    category: category,
+                    helpful: helpful
+                )
+            }
+            return
+        }
         guard userInfo[ShiftNotificationDeepLink.dateKey] != nil else {
             return
         }

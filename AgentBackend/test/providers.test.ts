@@ -718,7 +718,7 @@ test("tool policy separates read-only queries from confirmation-gated proposals"
   const proposals = TOOL_POLICIES.filter(
     (policy) => policy.access === "proposal_only"
   );
-  assert.equal(proposals.length, 2);
+  assert.equal(proposals.length, 3);
   assert.equal(
     proposals.every((policy) => policy.confirmation === "user_required"),
     true
