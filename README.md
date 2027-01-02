@@ -2,7 +2,7 @@
 
 一个原生 SwiftUI 日历与 WidgetKit 桌面小组件 App，面向想要在 iPhone 主屏幕直接查看钉钉日程的用户。最低系统为 iOS 17。
 
-![钉历界面与小组件设计预览](preview.png)
+![钉历 Agent 多模型、图片理解、工具卡片与 API Key 直连预览](preview.png)
 
 ## 已实现
 
@@ -131,6 +131,16 @@ App 的「设置 → 考勤班次」始终提供「识别图片 / 手动编辑�
 - 日历刷新不会覆盖图片导入的班次；重新配置官方接口或 HTTPS 网关后才会切回网络同步。
 
 ## Agent 多模型与图片理解
+
+<p align="center">
+  <img src="docs/images/agent-welcome.png" width="260" alt="钉历 Agent 欢迎页与快捷入口" />
+  <img src="docs/images/agent-chat.png" width="260" alt="工具状态、Markdown 与排班日程结果卡片" />
+  <img src="docs/images/agent-direct-settings.png" width="260" alt="API Key 直连与多模型设置" />
+</p>
+
+<p align="center">
+  Agent 欢迎页与快捷入口 · 工具状态与结果卡片 · API Key 直连与多模型设置
+</p>
 
 「Agent」标签页不会直接访问钉钉服务器，也不会把完整日历快照上传到云端：
 
